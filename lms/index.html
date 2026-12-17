@@ -217,6 +217,36 @@ footer nav a{color:var(--text-2);text-decoration:none}footer nav a:hover{color:v
   .gi,.tl-dot,.tl-fill,.navdots a,.g-dots span,.btn,.hero .device{transition:none}
 }
 </style>
+<!-- Tracking tools: put each tool's ID between the quotes. An empty ID keeps that tool off. -->
+<script>
+window.SU_TRACK = {
+  ga4: '',        // Google Analytics 4 measurement ID, e.g. G-XXXXXXXXXX
+  metaPixel: '',  // Meta (Facebook/Instagram) Pixel ID, e.g. 123456789012345
+  clarity: '',    // Microsoft Clarity project ID, e.g. abcd1234ef
+  tiktok: ''      // TikTok Pixel ID, e.g. C1ABCDEF2GHIJK3LMNOP
+};
+(function (c, w, d) {
+  function load(src) { var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s); }
+  if (c.ga4) {
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = function () { w.dataLayer.push(arguments); };
+    w.gtag('js', new Date());
+    w.gtag('config', c.ga4);
+    load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(c.ga4));
+  }
+  if (c.metaPixel) {
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(w,d,'script','https://connect.facebook.net/en_US/fbevents.js');
+    w.fbq('init', c.metaPixel);
+    w.fbq('track', 'PageView');
+  }
+  if (c.clarity) {
+    (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(w,d,'clarity','script',c.clarity);
+  }
+  if (c.tiktok) {
+    !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=d.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=d.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};ttq.load(c.tiktok);ttq.page()}(w,d,'ttq');
+  }
+})(window.SU_TRACK, window, document);
+</script>
 </head>
 <body>
 
@@ -563,6 +593,105 @@ footer nav a{color:var(--text-2);text-decoration:none}footer nav a:hover{color:v
         p.textContent = 'حصلت مشكلة في الإرسال. جرّب تاني أو كلّمنا على واتساب.';
       });
   });
+})();
+</script>
+<!-- Tracking events: what visitors do on the page. Sends no name or phone number. -->
+<script>
+(function () {
+  var c = window.SU_TRACK || {}, w = window, d = document;
+  if (!c.ga4 && !c.metaPixel && !c.clarity && !c.tiktok) return;
+  var META = { generate_lead: 'Lead', whatsapp_click: 'Contact' };
+  var TIKTOK = { generate_lead: 'SubmitForm', whatsapp_click: 'Contact' };
+  function track(name, p) {
+    p = p || {};
+    try { if (c.ga4 && w.gtag) w.gtag('event', name, p); } catch (e) {}
+    try { if (c.metaPixel && w.fbq) { if (META[name]) w.fbq('track', META[name], p); else w.fbq('trackCustom', name, p); } } catch (e) {}
+    try { if (c.clarity && w.clarity) w.clarity('event', name); } catch (e) {}
+    try { if (c.tiktok && w.ttq && TIKTOK[name]) w.ttq.track(TIKTOK[name], p); } catch (e) {}
+  }
+  w.suTrack = track;
+  var once = {};
+  function trackOnce(key, name, p) { if (once[key]) return; once[key] = 1; track(name, p); }
+  function where(el) { var s = el.closest('section,header,footer,.mbar'); return s ? (s.id || s.className.split(' ')[0]) : 'page'; }
+
+  /* Campaign tags on Clarity recordings, so they can be filtered by ad */
+  var q = new URLSearchParams(location.search);
+  if (c.clarity && w.clarity) ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { if (q.get(k)) w.clarity('set', k, q.get(k)); });
+
+  /* Buttons and WhatsApp */
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest('a,button'); if (!a) return;
+    if (a.classList.contains('wa')) return track('whatsapp_click', { cta_location: 'floating_button' });
+    if (a.classList.contains('btn') && a.type !== 'submit') track('cta_click', { cta_text: a.textContent.trim(), cta_location: where(a) });
+    else if (a.closest('footer nav')) track('footer_link_click', { link_text: a.textContent.trim() });
+  }, true);
+
+  /* Sections seen (once each) */
+  if ('IntersectionObserver' in w) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) trackOnce('sec_' + en.target.id, 'section_view', { section: en.target.id }); });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    d.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+  }
+
+  /* Scroll depth */
+  var marks = [25, 50, 75, 100];
+  w.addEventListener('scroll', function () {
+    var pct = (w.scrollY + w.innerHeight) / d.documentElement.scrollHeight * 100;
+    marks.forEach(function (m) { if (pct >= (m === 100 ? 98 : m)) trackOnce('scroll_' + m, 'scroll_depth', { percent: m }); });
+  }, { passive: true });
+
+  /* Gallery: which screens people look at (once each) */
+  var items = d.querySelectorAll('#track .gi');
+  var mo = new MutationObserver(function () {
+    var on = d.querySelector('#track .gi.on figcaption');
+    if (on) trackOnce('gal_' + on.textContent, 'gallery_view', { item: on.textContent.trim() });
+  });
+  items.forEach(function (it) { mo.observe(it, { attributes: true, attributeFilter: ['class'] }); });
+
+  /* Calculator */
+  var calcT;
+  ['iG', 'iM', 'iF', 'iS'].forEach(function (id) {
+    var el = d.getElementById(id); if (!el) return;
+    el.addEventListener('input', function () {
+      trackOnce('calc_start', 'calculator_start');
+      clearTimeout(calcT);
+      calcT = setTimeout(function () {
+        track('calculator_result', {
+          groups: +d.getElementById('iG').value, absence_minutes: +d.getElementById('iM').value,
+          followup_hours: +d.getElementById('iF').value, sessions: +d.getElementById('iS').value,
+          hours: +d.getElementById('hours').textContent
+        });
+      }, 1500);
+    });
+  });
+
+  /* FAQ */
+  d.addEventListener('toggle', function (e) {
+    var t = e.target;
+    if (t.tagName === 'DETAILS' && t.open) track('faq_open', { question: t.querySelector('summary').textContent.trim() });
+  }, true);
+
+  /* Form */
+  var form = d.getElementById('bookForm'), ok = d.getElementById('formSuccess');
+  if (form) {
+    form.addEventListener('focusin', function () { trackOnce('form_start', 'form_start'); });
+    form.addEventListener('submit', function () { if (!form.checkValidity()) track('form_invalid'); }, true);
+    new MutationObserver(function () {
+      if (!ok.hidden) {
+        var lead = {
+          business_type: form.elements.business_type.value, students: form.elements.students.value,
+          utm_source: form.elements.utm_source.value, utm_campaign: form.elements.utm_campaign.value
+        };
+        trackOnce('lead', 'generate_lead', lead);
+        try { if (c.clarity && w.clarity) w.clarity('upgrade', 'lead'); } catch (e) {}
+      }
+    }).observe(ok, { attributes: true, attributeFilter: ['hidden'] });
+    new MutationObserver(function () {
+      var er = form.querySelector('.form-error');
+      if (er && er.textContent) track('form_error');
+    }).observe(form, { childList: true, subtree: true, characterData: true });
+  }
 })();
 </script>
 </body>
