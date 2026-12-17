@@ -596,20 +596,36 @@ window.SU_TRACK = {
 
   /* Form */
   var form = $('bookForm');
+  /* Google Sheet: the Web app URL of google-sheet/apps-script.gs. Empty = the sheet copy is off. */
+  var SHEET_URL = '';
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!form.checkValidity()) { form.reportValidity(); return; }
     var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
     var done = function () { form.hidden = true; $('formSuccess').hidden = false; };
+    var fail = function () {
+      btn.disabled = false;
+      var p = form.querySelector('.form-error');
+      if (!p) { p = document.createElement('p'); p.className = 'form-error'; p.setAttribute('role', 'alert'); form.appendChild(p); }
+      p.textContent = 'حصلت مشكلة في الإرسال. جرّب تاني أو كلّمنا على واتساب.';
+    };
     if (form.action.indexOf('FORM_ENDPOINT_URL') !== -1) { done(); return; } // no endpoint configured yet
-    fetch(form.action, { method: 'POST', body: new FormData(form) })
-      .then(function (res) { if (!res.ok) throw new Error(res.status); done(); })
-      .catch(function () {
-        btn.disabled = false;
-        var p = form.querySelector('.form-error');
-        if (!p) { p = document.createElement('p'); p.className = 'form-error'; p.setAttribute('role', 'alert'); form.appendChild(p); }
-        p.textContent = 'حصلت مشكلة في الإرسال. جرّب تاني أو كلّمنا على واتساب.';
-      });
+    // The same request goes to Supabase and to the Google Sheet at once.
+    // It counts as sent if either one saved it; the error shows only if both failed.
+    var sends = [fetch(form.action, { method: 'POST', body: new FormData(form) })
+      .then(function (res) { if (!res.ok) throw new Error(res.status); })];
+    if (SHEET_URL) {
+      var data = new URLSearchParams(new FormData(form));
+      data.append('lead_id', 'L-' + Date.now().toString(36).toUpperCase());
+      sends.push(fetch(SHEET_URL, { method: 'POST', body: data })
+        .then(function (res) { return res.json(); })
+        .then(function (j) { if (!j || (j.result !== 'ok' && j.result !== 'duplicate')) throw new Error('sheet'); }));
+    }
+    var left = sends.length, sent = false;
+    sends.forEach(function (s) {
+      s.then(function () { if (!sent) { sent = true; done(); } }, function () {})
+        .then(function () { if (--left === 0 && !sent) fail(); });
+    });
   });
 })();
 </script>
