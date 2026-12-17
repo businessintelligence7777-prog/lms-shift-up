@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سيستم إدارة السنتر والأكاديمية | Shift Up LMS</title>
+<meta name="description" content="سيستم واحد لإدارة السنتر التعليمي والأكاديمية: حضور بالـ QR، متابعة الاشتراكات والمتأخرات، جداول المجموعات، ومستحقات المدربين. احجز عرض تجريبي.">
+<link rel="canonical" href="https://shiftup-solutions.com/lms">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:url" content="https://shiftup-solutions.com/lms">
+<meta property="og:title" content="سيستم إدارة السنتر والأكاديمية | Shift Up LMS">
+<meta property="og:description" content="سيستم واحد بيدير مجموعاتك وحضورك واشتراكاتك ومدربينك. وإنت ركّز في الشرح.">
+<meta property="og:image" content="https://shiftup-solutions.com/lms/assets/img/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1B1726">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/hero-dashboard.webp">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","name":"Shift Up","url":"https://shiftup-solutions.com","logo":"https://shiftup-solutions.com/lms/assets/img/shiftup-logo.webp"},
+{"@type":"SoftwareApplication","name":"Shift Up LMS","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, iOS","inLanguage":"ar","description":"سيستم إدارة السناتر والأكاديميات ومراكز التدريب: حضور بالـ QR، متابعة اشتراكات الطلاب، جداول المجموعات، ومستحقات المدربين.","publisher":{"@type":"Organization","name":"Shift Up"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"بياناتي الحالية هتتنقل إزاي؟","acceptedAnswer":{"@type":"Answer","text":"بنرفع طلابك من ملف Excel، وبنجهّز كورساتك ومجموعاتك معاك."}},
+{"@type":"Question","name":"فريقي هيعرف يشتغل عليه؟","acceptedAnswer":{"@type":"Answer","text":"بندرّب الإدارة والإداريين والمدربين قبل ما تبدأ."}},
+{"@type":"Question","name":"ينفع لأكتر من فرع؟","acceptedAnswer":{"@type":"Answer","text":"أيوه. كل فرع بمديره وقاعاته وأسعاره، وإنت شايف الكل."}},
+{"@type":"Question","name":"السعر كام؟","acceptedAnswer":{"@type":"Answer","text":"بيتحدد حسب حجم نشاطك. احجز العرض ونبعتلك عرض سعر مكتوب."}},
+{"@type":"Question","name":"لازم ألتزم بحاجة لو حجزت العرض؟","acceptedAnswer":{"@type":"Answer","text":"لأ. العرض عشان تشوف السيستم شغال على شغلك وتقرر."}}]}]}
+</script>
+<style>
+:root{
+  --bg:#1B1726;--bg-alt:#322D3E;--primary:#F76E2D;--on-primary:#1B1726;--accent:#FDA423;--highlight:#FFC300;
+  --text:#FFFFFF;--text-2:#DEDEDE;--line:rgba(255,255,255,.12);--device:#0F0C16;--wa:#25D366;
+  --r-card:12px;--r-btn:24px;--font:'Archivo','IBM Plex Sans Arabic',system-ui,sans-serif;
+  --pad:clamp(64px,8vw,112px) 20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;height:auto}
+a{color:var(--primary)}a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--highlight);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto}
+.alt{background:var(--bg-alt)}
+section{padding:var(--pad);position:relative}
+h1,h2,h3,p{margin:0}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.35;font-weight:700}
+.center{text-align:center}
+.lat{font-family:'Archivo',sans-serif}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:var(--r-btn);font:600 16px/1 var(--font);text-decoration:none;cursor:pointer;border:2px solid transparent;transition:background-color .25s,color .25s}
+.btn-primary{background:var(--primary);color:var(--on-primary)}.btn-primary:hover{background:var(--accent);color:var(--on-primary)}
+.btn-secondary{border-color:var(--primary);color:var(--text)}.btn-secondary:hover{background:var(--bg-alt);color:var(--text)}
+.small{font-size:14px;line-height:24px;color:var(--text-2)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card)}
+.wave{position:absolute;left:0;width:100%;pointer-events:none}
+.wave path{fill:none;stroke:var(--highlight);stroke-width:1.5}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:30;background:rgba(27,23,38,.88);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:700;letter-spacing:.5px}
+.hdr .btn{min-height:48px;padding:0 24px}
+
+/* nav dots */
+.navdots{position:fixed;left:20px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:10px;align-items:center}
+.navdots a{display:block;width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.3);transition:all .3s}
+.navdots a.on{height:24px;background:var(--primary)}
+
+/* hero */
+.hero{padding:clamp(48px,7vw,96px) 20px clamp(64px,8vw,120px)}
+.hero-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:center;position:relative}
+.hero-copy{display:flex;flex-direction:column;gap:24px;align-items:flex-start}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:4px 16px;border:1px solid rgba(255,255,255,.14);border-radius:var(--r-btn);color:var(--accent);font-size:13px;font-weight:600;line-height:20px}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:999px;background:var(--highlight)}
+h1{font-size:clamp(36px,5vw,60px);line-height:1.22;font-weight:700}
+.hl{color:var(--accent)}
+.lead{font-size:clamp(18px,1.6vw,21px);line-height:1.75;color:var(--text-2);max-width:520px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.hero-media{position:relative;width:100%;aspect-ratio:4/3}
+.glow{position:absolute;inset:18% 8%;border-radius:999px;background:radial-gradient(closest-side,rgba(247,110,45,.6),rgba(255,195,0,.22),rgba(27,23,38,0));filter:blur(48px)}
+.device{border-radius:var(--r-card);overflow:hidden;background:var(--device);border:1px solid var(--line);box-shadow:0 32px 80px rgba(0,0,0,.55)}
+.device-bar{display:flex;gap:6px;padding:9px 12px;background:var(--bg-alt);direction:ltr}
+.device-bar span{width:9px;height:9px;border-radius:999px;background:rgba(255,255,255,.25)}
+.device img{display:block;width:100%;height:auto}
+.hero .device{position:absolute;left:4%;right:4%;top:13%;transition:transform .2s ease-out;will-change:transform}
+.hero .device-bar span:nth-child(1){background:var(--primary)}.hero .device-bar span:nth-child(2){background:var(--accent)}.hero .device-bar span:nth-child(3){background:var(--highlight)}
+.co-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.co-lines path{fill:none;stroke:var(--highlight);stroke-width:1.5;stroke-dasharray:200;animation:draw 1.4s ease-out .3s both}
+@keyframes draw{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+.co-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:999px;background:var(--highlight);box-shadow:0 0 0 5px rgba(255,195,0,.25)}
+.co-label{position:absolute;padding:4px 12px;border-radius:var(--r-btn);background:var(--bg);border:1px solid rgba(255,195,0,.5);font-size:13px;font-weight:600;line-height:20px;white-space:nowrap}
+
+/* cards grids */
+.stack{display:flex;flex-direction:column;gap:40px}
+.grid{display:grid;gap:20px}
+.pain .grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.pain .card{padding:28px 24px;display:flex;flex-direction:column;gap:16px}
+.qmark{font-size:32px;line-height:1;font-weight:800;color:var(--primary)}
+.pain .card p{font-size:19px;line-height:1.7;font-weight:600}
+.closing{font-size:clamp(20px,2vw,24px);line-height:1.7;font-weight:600;color:var(--text-2)}
+
+/* gallery */
+.gallery{padding-left:0;padding-right:0}
+.track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 22%;scrollbar-width:none;margin-top:32px}
+.track::-webkit-scrollbar{display:none}
+.gi{flex:0 0 56%;margin:0;scroll-snap-align:center;opacity:.4;transform:scale(.88);transition:opacity .3s,transform .3s;cursor:pointer;display:flex;flex-direction:column;gap:14px}
+.gi.on{opacity:1;transform:none}
+.gi-box{aspect-ratio:16/10;border-radius:var(--r-card);background:var(--bg-alt);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4%}
+.gi-box img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.gi-box img.framed{border-radius:8px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.gi figcaption{text-align:center;font-size:15px;font-weight:600;color:var(--text-2)}
+.g-ctrl{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:24px}
+.arrow{width:48px;height:48px;border-radius:999px;border:1px solid var(--primary);background:transparent;color:var(--text);font-size:20px;cursor:pointer}
+.g-dots{display:flex;gap:8px;align-items:center}
+.g-dots button{width:24px;height:24px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.g-dots span{display:block;width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.35);transition:all .3s}
+.g-dots button.on span{width:24px;background:var(--primary)}
+
+/* timeline */
+.features{overflow:hidden}
+.features .inner{max-width:1100px;margin:0 auto;position:relative}
+.tl{position:relative;margin-top:32px}
+.tl-line{position:absolute;top:0;bottom:0;right:50%;width:2px;margin-right:-1px;background:rgba(255,255,255,.14)}
+.tl-fill{bottom:auto;height:0;background:var(--primary);transition:height .15s linear}
+.tl-item{display:grid;grid-template-columns:1fr 72px 1fr;align-items:center;padding:40px 0;position:relative}
+.tl-body{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:10px;padding-inline:8px}
+.tl-media{grid-column:3;grid-row:1;display:flex;justify-content:center}
+.tl-item:nth-child(even) .tl-body{grid-column:3}.tl-item:nth-child(even) .tl-media{grid-column:1}
+.tl-dot{grid-column:2;grid-row:1;justify-self:center;position:relative;z-index:1;width:22px;height:22px;border-radius:999px;background:var(--bg-alt);border:2px solid rgba(255,255,255,.35);transition:all .3s}
+.tl-item.on .tl-dot{background:var(--primary);border-color:var(--primary);box-shadow:0 0 0 6px rgba(247,110,45,.22)}
+.tl-body h3{font-size:24px;line-height:1.45;font-weight:700}
+.tl-body p{font-size:17px;line-height:1.8;color:var(--text-2);max-width:440px}
+.tl-media .device{width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.tl-media .device-bar{background:var(--bg)}
+.tl-media img.bare{display:block;max-height:380px;width:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.5))}
+.after{display:flex;justify-content:center;margin-top:40px}
+
+/* calculator */
+.calc .wrap{max-width:1100px;display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.calc-in{flex:1 1 420px;display:flex;flex-direction:column;gap:28px}
+.calc-in label{display:flex;flex-direction:column;gap:10px}
+.calc-in .row{display:flex;justify-content:space-between;font-size:16px;font-weight:600}
+.calc-in output{color:var(--accent);font-family:'Archivo',sans-serif}
+input[type=range]{width:100%;accent-color:var(--primary);height:28px}
+.sessions{flex-direction:row!important;align-items:center;gap:12px!important;font-size:14px;color:var(--text-2)}
+.sessions input{width:72px;min-height:44px;padding:0 12px;border-radius:var(--r-card);background:var(--bg-alt);border:1px solid rgba(255,255,255,.16);color:var(--text);font:16px var(--font)}
+.calc-out{flex:1 1 360px;background:var(--bg-alt);border:1px solid var(--line);border-radius:var(--r-card);padding:40px 32px;display:flex;flex-direction:column;gap:28px;align-items:flex-start}
+.calc-out p{font-size:clamp(24px,2.6vw,32px);line-height:1.6;font-weight:700}
+.calc-out strong{color:var(--primary);font-family:'Archivo',sans-serif;font-size:1.5em}
+
+/* who / steps / specs */
+.who .grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.who .card{padding:32px 28px;display:flex;flex-direction:column;gap:12px}
+.num{font-family:'Archivo',sans-serif;font-weight:800;font-size:14px;color:var(--highlight)}
+.who h3{font-size:22px;line-height:1.5;font-weight:700}
+.who p,.faq-a{font-size:17px;line-height:1.8;color:var(--text-2)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.steps li{display:flex;flex-direction:column;gap:16px;padding-top:20px;border-top:2px solid rgba(255,255,255,.16);font-size:19px;line-height:1.7;font-weight:600}
+.steps li:first-child{border-top-color:var(--primary)}
+.steps b{width:44px;height:44px;border-radius:999px;border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;font:800 18px 'Archivo',sans-serif}
+.steps li:first-child b{background:var(--primary);color:var(--on-primary)}
+.specs .grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px}
+.specs h3{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.14);font-size:18px;font-weight:700;color:var(--accent)}
+.specs ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.7;color:var(--text-2)}
+
+/* trust */
+.trust{padding:clamp(72px,9vw,128px) 20px;overflow:hidden}
+.trust .wrap{max-width:900px;display:flex;flex-direction:column;gap:40px;align-items:center;text-align:center;position:relative}
+.trust h2{font-size:clamp(30px,4vw,48px);line-height:1.4}
+.testimonial-slot{width:100%;max-width:640px;min-height:160px;border:1.5px dashed rgba(255,255,255,.3);background:var(--bg);border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:15px}
+
+/* faq */
+.faq .wrap{max-width:820px}
+.faq-list{display:flex;flex-direction:column;gap:12px}
+.faq details{padding:4px 24px}
+.faq summary{cursor:pointer;padding:18px 0;font-size:18px;font-weight:600;line-height:1.6}
+.faq-a{margin:0 0 20px;font-size:16px}
+
+/* form */
+.book{padding-bottom:clamp(96px,10vw,128px)}
+.book .wrap{max-width:560px;display:flex;flex-direction:column;gap:32px}
+.form{background:var(--bg-alt);border:1px solid var(--line);border-radius:var(--r-card);padding:32px 28px;display:flex;flex-direction:column;gap:20px}
+.form[hidden]{display:none}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:15px;font-weight:600}
+.field input,.field select{min-height:48px;padding:0 16px;border-radius:var(--r-card);background:var(--bg);border:1px solid rgba(255,255,255,.16);color:var(--text);font:16px var(--font)}
+.field input:focus,.field select:focus{border-color:var(--primary)}
+.form .btn{border:0;font-size:17px;margin-top:4px}
+.success{background:var(--bg-alt);border:1px solid var(--primary);border-radius:var(--r-card);padding:48px 28px;text-align:center;font-size:22px;font-weight:700;line-height:1.6}
+.form-error{color:var(--accent);font-size:14px;text-align:center}
+
+/* footer & fixed */
+footer{background:var(--bg-alt);padding:40px 20px 96px;border-top:1px solid rgba(255,255,255,.08)}
+footer .wrap{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;font-size:15px}
+footer nav a{color:var(--text-2);text-decoration:none}footer nav a:hover{color:var(--accent)}
+.wa{position:fixed;left:20px;bottom:24px;z-index:40;width:56px;height:56px;border-radius:999px;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.mbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:35;padding:12px 16px;background:rgba(27,23,38,.95);border-top:1px solid rgba(255,255,255,.1)}
+.mbar .btn{flex:1}
+
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .navdots,.hdr .btn{display:none}
+  .mbar{display:flex}.wa{bottom:88px}
+  .tl-item{grid-template-columns:40px 1fr;row-gap:20px;align-items:start}
+  .tl-dot,.tl-item:nth-child(even) .tl-dot{grid-column:1;grid-row:1/span 2;margin-top:8px}
+  .tl-media,.tl-item:nth-child(even) .tl-media{grid-column:2;grid-row:1}
+  .tl-body,.tl-item:nth-child(even) .tl-body{grid-column:2;grid-row:2}
+  .tl-line{right:19px;margin-right:0}
+  .gi{flex-basis:82%}.track{padding-inline:9%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .co-lines path{animation:none}
+  .gi,.tl-dot,.tl-fill,.navdots a,.g-dots span,.btn,.hero .device{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="brand" href="#hero" aria-label="Shift Up LMS — البداية"><img src="assets/img/shiftup-logo.webp" width="72" height="37" alt="شعار Shift Up"><span>LMS</span></a>
+    <a class="btn btn-primary" href="#book">احجز عرض تجريبي</a>
+  </div>
+</header>
+
+<nav class="navdots" aria-label="أقسام الصفحة">
+  <a href="#hero" aria-label="البداية" title="البداية" class="on"></a>
+  <a href="#pain" aria-label="يومك عامل كده؟" title="يومك عامل كده؟"></a>
+  <a href="#gallery" aria-label="شوف السيستم من جوه" title="شوف السيستم من جوه"></a>
+  <a href="#features" aria-label="المميزات" title="المميزات"></a>
+  <a href="#calc" aria-label="الحاسبة" title="الحاسبة"></a>
+  <a href="#who" aria-label="معمول لمين؟" title="معمول لمين؟"></a>
+  <a href="#start" aria-label="تبدأ إزاي؟" title="تبدأ إزاي؟"></a>
+  <a href="#specs" aria-label="السيستم فيه إيه؟" title="السيستم فيه إيه؟"></a>
+  <a href="#trust" aria-label="Shift Up" title="Shift Up"></a>
+  <a href="#faq" aria-label="الأسئلة" title="الأسئلة"></a>
+  <a href="#book" aria-label="احجز عرضك" title="احجز عرضك"></a>
+</nav>
+
+<main>
+<!-- 1. Hero -->
+<section id="hero" class="hero">
+  <svg class="wave" aria-hidden="true" viewBox="0 0 1440 200" preserveAspectRatio="none" style="bottom:24px;height:160px;opacity:.45"><path d="M0 120 C 180 40, 360 200, 540 120 S 900 40, 1080 120 S 1350 200, 1440 110"/></svg>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">سيستم إدارة السناتر والأكاديميات</span>
+      <h1>متجريش ورا حد عشان <span class="hl">اشتراكه</span></h1>
+      <p class="lead">سيستم واحد بيدير مجموعاتك وحضورك واشتراكاتك ومدربينك. وإنت ركّز في الشرح.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#book">احجز عرض تجريبي</a>
+        <a class="btn btn-secondary" href="#gallery">شوف السيستم من جوه</a>
+      </div>
+      <p class="small">العرض 20 دقيقة على شغلك إنت، ومن غير أي التزام</p>
+    </div>
+    <div class="hero-media" id="heroMedia">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="device" id="heroDevice">
+        <div class="device-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+        <img src="assets/img/hero-dashboard.webp" width="1232" height="693" alt="لوحة تحكم سيستم إدارة السنتر تعرض الطلاب والحضور والاشتراكات" fetchpriority="high">
+      </div>
+      <svg class="co-lines" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M22 33 L10 8" vector-effect="non-scaling-stroke"/>
+        <path d="M83 22 L88 7" vector-effect="non-scaling-stroke"/>
+        <path d="M32 82 L18 94" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <span class="co-dot" aria-hidden="true" style="left:22%;top:33%"></span>
+      <span class="co-dot" aria-hidden="true" style="left:83%;top:22%"></span>
+      <span class="co-dot" aria-hidden="true" style="left:32%;top:82%"></span>
+      <span class="co-label" style="left:0;top:0">مين دفع ومين اتأخر</span>
+      <span class="co-label" style="right:0;top:0">حضور النهارده</span>
+      <span class="co-label" style="left:4%;bottom:0">كل فروعك</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Pain -->
+<section id="pain" class="pain alt">
+  <div class="wrap stack">
+    <h2>يومك عامل كده؟</h2>
+    <div class="grid">
+      <div class="card"><span class="qmark" aria-hidden="true">؟</span><p>آخر الشهر بتقعد تعدّ مين دفع ومين لسه؟</p></div>
+      <div class="card"><span class="qmark" aria-hidden="true">؟</span><p>أول عشر دقايق في الحصة بتروح في الغياب؟</p></div>
+      <div class="card"><span class="qmark" aria-hidden="true">؟</span><p>مجموعتين في نفس القاعة في نفس المعاد؟</p></div>
+      <div class="card"><span class="qmark" aria-hidden="true">؟</span><p>ولي الأمر بيسألك كل يوم ابنه حضر ولا لأ؟</p></div>
+    </div>
+    <p class="closing">دي مش مشكلتك. <span class="hl">دي مشكلة إنك شغال من غير سيستم.</span></p>
+  </div>
+</section>
+
+<!-- 3. Gallery -->
+<section id="gallery" class="gallery">
+  <div class="wrap center" style="padding:0 20px"><h2>شوف السيستم من جوه</h2></div>
+  <div class="track" id="track" tabindex="0" aria-label="معرض صور سيستم إدارة السنتر، استخدم الأسهم للتنقل">
+    <figure class="gi"><div class="gi-box"><img class="framed" src="assets/img/hero-dashboard.webp" width="1232" height="693" loading="lazy" alt="لوحة الإدارة في سيستم إدارة السنتر التعليمي"></div><figcaption>لوحة الإدارة</figcaption></figure>
+    <figure class="gi on"><div class="gi-box"><img src="assets/img/student-app-screens.webp" width="1440" height="859" loading="lazy" alt="شاشات تطبيق الطالب في سيستم إدارة السنتر: الجدول والكورسات والحضور"></div><figcaption>تطبيق الطالب</figcaption></figure>
+    <figure class="gi"><div class="gi-box"><img class="framed" src="assets/img/dashboard-analytics.webp" width="1232" height="693" loading="lazy" alt="صفحة التحليلات في برنامج إدارة السنتر التعليمي"></div><figcaption>التحليلات</figcaption></figure>
+    <figure class="gi"><div class="gi-box"><img class="framed" src="assets/img/dashboard-students.webp" width="1232" height="693" loading="lazy" alt="بطاقات وملفات الطلاب في نظام إدارة أكاديمية"></div><figcaption>ملفات الطلاب</figcaption></figure>
+    <figure class="gi"><div class="gi-box"><img src="assets/img/app-qr-attendance.webp" width="1281" height="887" loading="lazy" alt="برنامج حضور وغياب الطلاب بالـ QR"></div><figcaption>الحضور بالـ QR</figcaption></figure>
+  </div>
+  <div class="g-ctrl">
+    <button type="button" class="arrow" id="gPrev" aria-label="الصورة السابقة">→</button>
+    <div class="g-dots" id="gDots">
+      <button type="button" aria-label="اعرض لوحة الإدارة"><span></span></button>
+      <button type="button" aria-label="اعرض تطبيق الطالب" class="on"><span></span></button>
+      <button type="button" aria-label="اعرض التحليلات"><span></span></button>
+      <button type="button" aria-label="اعرض ملفات الطلاب"><span></span></button>
+      <button type="button" aria-label="اعرض الحضور بالـ QR"><span></span></button>
+    </div>
+    <button type="button" class="arrow" id="gNext" aria-label="الصورة التالية">←</button>
+  </div>
+</section>
+
+<!-- 4. Features timeline -->
+<section id="features" class="features alt">
+  <svg class="wave" aria-hidden="true" viewBox="0 0 1440 200" preserveAspectRatio="none" style="top:40px;height:140px;opacity:.3"><path d="M0 90 C 200 170, 400 10, 600 90 S 1000 170, 1200 90 S 1380 30, 1440 70"/></svg>
+  <div class="inner">
+    <h2 class="center">كل اللي السنتر محتاجه في مكان واحد</h2>
+    <div class="tl" id="tl">
+      <span class="tl-line" aria-hidden="true"></span>
+      <span class="tl-line tl-fill" id="tlFill" aria-hidden="true"></span>
+      <div class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <div class="tl-media"><div class="device"><div class="device-bar" aria-hidden="true"><span></span><span></span><span></span></div><img src="assets/img/dashboard-analytics.webp" width="1232" height="693" loading="lazy" alt="تحليلات سيستم إدارة السنتر لمتابعة اشتراكات الطلاب والمتأخرات"></div></div>
+        <div class="tl-body"><h3>اعرف مين دفع ومين اتأخر</h3><p>شاشة واحدة فيها كل المتأخرين واللي عليهم الدفع الأيام الجاية، وتذكير لولي الأمر بضغطة.</p></div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <div class="tl-media"><img class="bare" src="assets/img/app-qr-attendance.webp" width="1281" height="887" loading="lazy" alt="برنامج حضور وغياب الطلاب بمسح كود QR مع الجدول ونسبة الحضور"></div>
+        <div class="tl-body"><h3>حضور بالـ QR في ثواني</h3><p>الطالب يمسح الكود وحضوره يتسجل. والمدرّس كمان. وسجل كامل تقدر تنزله.</p></div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <div class="tl-media"><img class="bare" src="assets/img/app-groups-profile.webp" width="1281" height="888" loading="lazy" alt="مجموعات الطلاب ومواعيدها في سيستم للمدرسين"></div>
+        <div class="tl-body"><h3>مواعيد من غير تعارض</h3><p>اختار الأيام والقاعة والمدرّس، والحصص بتتجدول لوحدها. والسيستم بيراجع جدول المدرّس قبل ما تحجزه.</p></div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <div class="tl-media"><div class="device"><div class="device-bar" aria-hidden="true"><span></span><span></span><span></span></div><img src="assets/img/dashboard-students.webp" width="1232" height="693" loading="lazy" alt="ملفات الطلاب والمدربين في برنامج إدارة مراكز التدريب"></div></div>
+        <div class="tl-body"><h3>حساب المدربين من غير خلاف</h3><p>مستحقات كل مدرّس بمكافآته وخصوماته، وسياسة تأخير واضحة للكل.</p></div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <div class="tl-media"><img class="bare" src="assets/img/app-course-progress.webp" width="428" height="902" loading="lazy" alt="صفحة كورس في تطبيق الطالب بنسبة الحضور والتقدم لمتابعة ولي الأمر"></div>
+        <div class="tl-body"><h3>رسالة واحدة لكل أولياء الأمور</h3><p>ابعت دلوقتي أو جدولها، واعرف مين فتحها. ومحادثة لكل مجموعة.</p></div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <div class="tl-media"><div class="device"><div class="device-bar" aria-hidden="true"><span></span><span></span><span></span></div><img src="assets/img/website-home.webp" width="1232" height="693" loading="lazy" alt="موقع الأكاديمية لبيع الكورسات والبرامج ضمن نظام إدارة أكاديمية"></div></div>
+        <div class="tl-body"><h3>موقعك بيبيع عنك</h3><p>كورساتك وبرامجك ومنتجاتك على موقع بسلة وكوبونات وفواتير.</p></div>
+      </div>
+    </div>
+    <div class="after"><a class="btn btn-primary" href="#book">احجز عرض تجريبي</a></div>
+  </div>
+</section>
+
+<!-- 5. Calculator -->
+<section id="calc" class="calc">
+  <div class="wrap">
+    <div class="calc-in">
+      <h2>الشغل الإداري بياخد منك قد إيه؟</h2>
+      <label><span class="row"><span>عدد المجموعات</span><output id="oG">6</output></span><input id="iG" type="range" min="1" max="60" step="1" value="6"></label>
+      <label><span class="row"><span>دقايق الغياب في الحصة</span><output id="oM">8</output></span><input id="iM" type="range" min="0" max="30" step="1" value="8"></label>
+      <label><span class="row"><span>ساعات متابعة الاشتراكات في الشهر</span><output id="oF">10</output></span><input id="iF" type="range" min="0" max="80" step="1" value="10"></label>
+      <label class="sessions">حصص الشهر لكل مجموعة<input id="iS" type="number" min="1" max="31" value="8"></label>
+    </div>
+    <div class="calc-out">
+      <p aria-live="polite">إنت بتصرف حوالي <strong id="hours">16</strong> ساعة في الشهر على شغل مش شغلك</p>
+      <a class="btn btn-primary" href="#book">ورّيني أرجّع الوقت ده إزاي</a>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Who -->
+<section id="who" class="who alt">
+  <div class="wrap stack">
+    <h2>معمول لمين؟</h2>
+    <div class="grid">
+      <div class="card"><span class="num" aria-hidden="true">01</span><h3>المدرّس صاحب المجموعات</h3><p>إنت مدرّس مش سكرتير.</p></div>
+      <div class="card"><span class="num" aria-hidden="true">02</span><h3>السنتر ومركز التدريب</h3><p>اعرف مين دفع ومين اتأخر من غير ما تراجع ورقة.</p></div>
+      <div class="card"><span class="num" aria-hidden="true">03</span><h3>الأكاديمية بأكتر من فرع</h3><p>فروعك كلها في شاشة واحدة.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Start -->
+<section id="start">
+  <div class="wrap stack">
+    <h2>تبدأ إزاي؟</h2>
+    <ol class="steps">
+      <li><b>1</b>احجز عرض</li>
+      <li><b>2</b>نجهّز السيستم ونرفع طلابك من Excel</li>
+      <li><b>3</b>ندرّب فريقك</li>
+      <li><b>4</b>تبدأ</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 8. Specs -->
+<section id="specs" class="specs alt">
+  <div class="wrap stack">
+    <h2 class="center">السيستم فيه إيه؟</h2>
+    <div class="grid">
+      <div><h3>الإدارة</h3><ul><li>فروع وقاعات</li><li>كورسات وبرامج</li><li>مجموعات وجداول</li><li>طلاب وأولياء أمور</li><li>استيراد من Excel</li><li>أدوار للمديرين والمدربين</li></ul></div>
+      <div><h3>التشغيل والفلوس</h3><ul><li>حضور QR للطلاب والمدربين</li><li>إجازات وحصص تعويضية</li><li>اشتراكات شهرية</li><li>دفع نقدي و InstaPay ومحفظة وبطاقة</li><li>فواتير</li><li>كوبونات خصم</li><li>مستحقات المدربين</li></ul></div>
+      <div><h3>التواصل والمتابعة</h3><ul><li>رسائل جماعية ومجدولة</li><li>محادثات المجموعات</li><li>إشعارات</li><li>تذاكر دعم</li><li>شهادات</li><li>تحليلات ومقارنة فروع</li><li>لوحة مهام للفريق</li><li>مخزن وعُهد</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Trust -->
+<section id="trust" class="trust">
+  <svg class="wave" aria-hidden="true" viewBox="0 0 1440 200" preserveAspectRatio="none" style="top:50%;height:180px;transform:translateY(-50%);opacity:.35"><path d="M0 100 C 240 20, 480 180, 720 100 S 1200 20, 1440 100"/></svg>
+  <div class="wrap">
+    <h2>من Shift Up. <span class="hl">أكتر من 300 عميل.</span></h2>
+    <div class="testimonial-slot" data-slot="testimonial">شهادة عميل</div>
+  </div>
+</section>
+
+<!-- 10. FAQ -->
+<section id="faq" class="faq alt">
+  <div class="wrap stack" style="gap:32px">
+    <h2>أسئلة بتتسأل كتير</h2>
+    <div class="faq-list">
+      <details class="card"><summary>بياناتي الحالية هتتنقل إزاي؟</summary><p class="faq-a">بنرفع طلابك من ملف Excel، وبنجهّز كورساتك ومجموعاتك معاك.</p></details>
+      <details class="card"><summary>فريقي هيعرف يشتغل عليه؟</summary><p class="faq-a">بندرّب الإدارة والإداريين والمدربين قبل ما تبدأ.</p></details>
+      <details class="card"><summary>ينفع لأكتر من فرع؟</summary><p class="faq-a">أيوه. كل فرع بمديره وقاعاته وأسعاره، وإنت شايف الكل.</p></details>
+      <details class="card"><summary>السعر كام؟</summary><p class="faq-a">بيتحدد حسب حجم نشاطك. احجز العرض ونبعتلك عرض سعر مكتوب.</p></details>
+      <details class="card"><summary>لازم ألتزم بحاجة لو حجزت العرض؟</summary><p class="faq-a">لأ. العرض عشان تشوف السيستم شغال على شغلك وتقرر.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Form -->
+<section id="book" class="book">
+  <div class="wrap">
+    <h2 class="center">احجز عرضك التجريبي</h2>
+    <form class="form" id="bookForm" action="https://rhvskbkyzlfdpxjrgyju.supabase.co/functions/v1/lms-lead" method="post" novalidate>
+      <div class="field"><label for="f-name">الاسم</label><input id="f-name" name="name" type="text" required autocomplete="name"></div>
+      <div class="field"><label for="f-phone">رقم الموبايل (واتساب)</label><input id="f-phone" name="phone" type="tel" required inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right"></div>
+      <div class="field"><label for="f-type">نوع النشاط</label><select id="f-type" name="business_type" required><option>مدرّس ومجموعات</option><option>سنتر أو مركز تدريب</option><option>أكاديمية بفروع</option><option>أخرى</option></select></div>
+      <div class="field"><label for="f-size">عدد الطلاب التقريبي</label><select id="f-size" name="students" required><option>أقل من 50</option><option>50 إلى 200</option><option>200 إلى 500</option><option>أكتر من 500</option></select></div>
+      <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term">
+      <button class="btn btn-primary" type="submit">احجز العرض</button>
+      <p class="small center">هنكلمك خلال ساعات العمل نحدد معاد يناسبك</p>
+    </form>
+    <div class="success" id="formSuccess" role="status" hidden>وصلنا طلبك. هنكلمك النهارده.</div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/img/shiftup-logo.webp" width="64" height="33" alt="شعار Shift Up" loading="lazy">
+    <nav aria-label="روابط الفوتر"><a href="#features">المميزات</a><a href="#faq">الأسئلة</a><a href="#book">احجز عرض تجريبي</a><a href="https://shiftup-solutions.com">Shift Up</a></nav>
+    <p class="small" style="font-size:13px">© Shift Up Solutions</p>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/WHATSAPP_NUMBER" target="_blank" rel="noopener" aria-label="كلّمنا على واتساب"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1B1726" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg></a>
+<div class="mbar"><a class="btn btn-primary" href="#book">احجز عرض تجريبي</a></div>
+
+<script>
+(function () {
+  var rmq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var rm = rmq.matches;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* UTM capture */
+  try {
+    var q = new URLSearchParams(location.search);
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
+      var el = document.querySelector('#bookForm [name="' + k + '"]'); if (el) el.value = q.get(k) || '';
+    });
+  } catch (e) {}
+
+  /* Calculator: (groups × sessions × minutes ÷ 60) + follow-up hours */
+  function calc() {
+    var g = +$('iG').value, m = +$('iM').value, f = +$('iF').value;
+    var s = Math.max(1, Math.min(31, +$('iS').value || 1));
+    $('oG').textContent = g; $('oM').textContent = m; $('oF').textContent = f;
+    $('hours').textContent = Math.round((g * s * m) / 60 + f);
+  }
+  ['iG', 'iM', 'iF', 'iS'].forEach(function (id) { $(id).addEventListener('input', calc); });
+  calc();
+
+  /* Gallery */
+  var track = $('track'), items = track.children, dots = $('gDots').children, idx = 1;
+  function mark(i) { for (var k = 0; k < items.length; k++) { items[k].classList.toggle('on', k === i); dots[k].classList.toggle('on', k === i); } }
+  function center(i, smooth) {
+    var c = items[i].getBoundingClientRect(), r = track.getBoundingClientRect();
+    track.scrollBy({ left: (c.left + c.width / 2) - (r.left + r.width / 2), behavior: smooth && !rm ? 'smooth' : 'auto' });
+  }
+  function go(i) { idx = Math.max(0, Math.min(items.length - 1, i)); mark(idx); center(idx, true); }
+  $('gPrev').addEventListener('click', function () { go(idx - 1); });
+  $('gNext').addEventListener('click', function () { go(idx + 1); });
+  Array.prototype.forEach.call(dots, function (d, k) { d.addEventListener('click', function () { go(k); }); });
+  Array.prototype.forEach.call(items, function (it, k) { it.addEventListener('click', function () { go(k); }); });
+  track.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx + 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(idx - 1); }
+  });
+  var tq;
+  track.addEventListener('scroll', function () {
+    clearTimeout(tq); tq = setTimeout(function () {
+      var r = track.getBoundingClientRect(), mid = r.left + r.width / 2, best = 0, bd = 1e9;
+      for (var k = 0; k < items.length; k++) { var b = items[k].getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < bd) { bd = d; best = k; } }
+      if (best !== idx) { idx = best; mark(idx); }
+    }, 60);
+  }, { passive: true });
+  window.addEventListener('load', function () { center(idx, false); });
+
+  /* Timeline fill + section dots */
+  var tl = $('tl'), fill = $('tlFill'), stations = tl.querySelectorAll('.tl-item');
+  var navLinks = document.querySelectorAll('.navdots a');
+  var ticking = false;
+  function onScroll() {
+    ticking = false;
+    var vh = window.innerHeight, line = vh * 0.6;
+    if (rm) {
+      fill.style.height = '100%';
+      stations.forEach(function (s) { s.classList.add('on'); });
+    } else {
+      var r = tl.getBoundingClientRect();
+      fill.style.height = (Math.max(0, Math.min(1, (line - r.top) / r.height)) * 100).toFixed(1) + '%';
+      stations.forEach(function (s) { var b = s.getBoundingClientRect(); s.classList.toggle('on', b.top + b.height / 2 < line); });
+    }
+    var cur = 0;
+    navLinks.forEach(function (a, k) { var sec = document.querySelector(a.getAttribute('href')); if (sec && sec.getBoundingClientRect().top < vh * 0.4) cur = k; });
+    navLinks.forEach(function (a, k) { a.classList.toggle('on', k === cur); if (k === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  window.addEventListener('resize', onScroll);
+  rmq.addEventListener && rmq.addEventListener('change', function () { rm = rmq.matches; if (rm) $('heroDevice').style.transform = 'none'; onScroll(); });
+  onScroll();
+
+  /* Hero tilt — desktop pointer only */
+  var media = $('heroMedia'), dev = $('heroDevice'), fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  media.addEventListener('mousemove', function (e) {
+    if (rm || !fine.matches) return;
+    var r = media.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    dev.style.transform = 'perspective(1400px) rotateY(' + (x * 6).toFixed(2) + 'deg) rotateX(' + (-y * 5).toFixed(2) + 'deg)';
+  });
+  media.addEventListener('mouseleave', function () { dev.style.transform = 'none'; });
+
+  /* Form */
+  var form = $('bookForm');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+    var done = function () { form.hidden = true; $('formSuccess').hidden = false; };
+    if (form.action.indexOf('FORM_ENDPOINT_URL') !== -1) { done(); return; } // no endpoint configured yet
+    fetch(form.action, { method: 'POST', body: new FormData(form) })
+      .then(function (res) { if (!res.ok) throw new Error(res.status); done(); })
+      .catch(function () {
+        btn.disabled = false;
+        var p = form.querySelector('.form-error');
+        if (!p) { p = document.createElement('p'); p.className = 'form-error'; p.setAttribute('role', 'alert'); form.appendChild(p); }
+        p.textContent = 'حصلت مشكلة في الإرسال. جرّب تاني أو كلّمنا على واتساب.';
+      });
+  });
+})();
+</script>
+</body>
+</html>
