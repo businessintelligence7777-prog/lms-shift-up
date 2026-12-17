@@ -5,6 +5,10 @@
  *
  * كل طلب بيتعرف برقمه (عمود J)، فلو اتبعت مرتين ما بيتكررش، والسيلز يقدروا يرتبوا ويفلتروا براحتهم.
  * الأعمدة من K لـ M (الحالة، المسؤول، ملاحظات) للسيلز، والسكريبت ما بيكتبش فيها غير "جديد" أول مرة.
+ * عمود N (مهتم بـ): الميزات اللي العميل داس عليها في قسم "حاجات مش هتصدقها غير لما تشوفها".
+ *
+ * لو بتحدّث سكربت شغال: الزق الكود، Save، وبعدين Deploy > Manage deployments > القلم > Version: New version > Deploy.
+ * الرابط بيفضل زي ما هو.
  *
  * التشغيل مرة واحدة:
  *   1. Extensions > Apps Script، الزق الكود ده، Save.
@@ -20,6 +24,8 @@ var COLS = 10;       // من A لـ J: بيانات الطلب
 var WA_COL = 4;      // D: واتساب
 var ID_COL = 10;     // J: رقم الطلب
 var STATUS_COL = 11; // K: الحالة
+var INTEREST_COL = 14; // N: مهتم بـ
+var INTEREST_HEADER = 'مهتم بـ';
 
 function doPost(e) {
   var d = (e && e.parameter) || {};
@@ -33,6 +39,7 @@ function doPost(e) {
   try {
     var sh = sheet_();
     prepare_(sh);
+    interestHeader_(sh);
     var id = clean_(d.lead_id).slice(0, 64) || Utilities.getUuid();
     var last = sh.getLastRow();
     if (last > 1) {
@@ -60,6 +67,8 @@ function doPost(e) {
         SpreadsheetApp.newRichTextValue().setText('فتح واتساب').setLinkUrl('https://wa.me/' + phone.wa).build());
     }
     sh.getRange(r, STATUS_COL).setValue('جديد');
+    var interest = safe_(d.interest);
+    if (interest) sh.getRange(r, INTEREST_COL).setNumberFormat('@').setValue(interest);
     return out_('ok');
   } finally {
     lock.releaseLock();
@@ -76,7 +85,9 @@ function setup() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === 'pull') ScriptApp.deleteTrigger(t); // من نسخة قديمة كانت بتسحب من قاعدة البيانات
   });
-  prepare_(sheet_());
+  var sh = sheet_();
+  prepare_(sh);
+  interestHeader_(sh);
   SpreadsheetApp.getActiveSpreadsheet().toast('تمام. فاضل Deploy كـ Web app وتبعت الرابط', 'Shift Up', 15);
 }
 
@@ -105,6 +116,12 @@ function prepare_(sh) {
       else sh.getRange(2 + i, WA_COL).setValue('');
     });
   }
+}
+
+// عنوان عمود N، بيتكتب لوحده أول مرة.
+function interestHeader_(sh) {
+  var h = sh.getRange(1, INTEREST_COL);
+  if (h.getValue() !== INTEREST_HEADER) h.setValue(INTEREST_HEADER);
 }
 
 // موبايل مصري: 010 1234 5678 ومعاه رقم الواتساب. غير كده: الأرقام زي ما هي في مجموعات من 3،

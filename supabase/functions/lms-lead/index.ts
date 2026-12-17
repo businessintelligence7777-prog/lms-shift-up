@@ -8,7 +8,7 @@ const FIELDS = [
   "name", "phone", "business_type", "students",
   "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
   "lead_id", "visitor_id", "session_id", "click_id", "page_referrer",
-  "first_utm_source", "first_utm_campaign",
+  "first_utm_source", "first_utm_campaign", "interest",
 ] as const;
 const MAX_LEN = 300;
 

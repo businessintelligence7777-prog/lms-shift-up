@@ -203,6 +203,61 @@ footer nav a{color:var(--text-2);text-decoration:none}footer nav a:hover{color:v
 .mbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:35;padding:12px 16px;background:rgba(27,23,38,.95);border-top:1px solid rgba(255,255,255,.1)}
 .mbar .btn{flex:1}
 
+/* demo teasers: features shown only in the demo */
+.demo{overflow:hidden;background:radial-gradient(70% 55% at 50% 0%,rgba(247,110,45,.2),rgba(27,23,38,0) 70%),var(--bg)}
+.demo .wrap{display:flex;flex-direction:column;gap:40px}
+.dz-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.dz{position:relative;display:flex;flex-direction:column;gap:14px;padding:14px 14px 22px;border-radius:var(--r-card);background:var(--bg-alt);color:var(--text);text-decoration:none;border:1px solid rgba(247,110,45,.4);box-shadow:0 20px 50px rgba(0,0,0,.35);transition:transform .25s,box-shadow .25s,border-color .25s}
+.dz:hover{color:var(--text);transform:translateY(-6px);border-color:var(--primary);box-shadow:0 24px 60px rgba(247,110,45,.25)}
+.dz-new{position:absolute;top:24px;right:24px;z-index:3;padding:0 12px;border-radius:var(--r-btn);background:var(--highlight);color:var(--on-primary);font-size:12px;font-weight:700;line-height:24px;box-shadow:0 0 0 4px rgba(255,195,0,.18)}
+.dz-vis{position:relative;aspect-ratio:4/3;border-radius:8px;background:var(--device);border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;direction:ltr}
+.dz h3{font-size:20px;line-height:1.5;font-weight:700;padding-inline:4px}
+.dz p{flex:1;font-size:15px;line-height:1.8;color:var(--text-2);padding-inline:4px}
+.dz-go{align-self:flex-start;margin-inline:4px;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border:1.5px solid var(--primary);border-radius:var(--r-btn);font-size:15px;font-weight:600;transition:background-color .25s,color .25s}
+.dz-go::after{content:"←"}
+.dz:hover .dz-go{background:var(--primary);color:var(--on-primary)}
+/* every moving part: hidden at rest, shown in order while the card plays (.go) */
+.st{transition:opacity .3s,transform .3s,filter .3s}
+.go .st{transition-duration:.45s;transition-delay:var(--d,0s)}
+.ex{width:72%;padding:14px 14px 18px;border-radius:8px;background:var(--bg-alt);display:flex;flex-direction:column;gap:10px}
+.ex-r{display:flex;align-items:center;gap:10px}
+.ex-r i{height:8px;border-radius:999px;background:rgba(255,255,255,.18)}
+.ex-r svg{width:18px;height:18px;flex:none;margin-left:auto;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4)}
+.ex-r .ok{stroke:var(--wa)}.ex-r .no{stroke:var(--primary)}
+.go .ex-r svg{opacity:1;transform:none}
+.ex-g{position:absolute;left:10%;bottom:10%;padding:2px 12px;border:2.5px solid var(--highlight);border-radius:8px;color:var(--highlight);font:800 22px/1.3 'Archivo',sans-serif;transform:rotate(-10deg) scale(1.8);opacity:0}
+.ex-g small{font-size:.6em;opacity:.8}
+.go .ex-g{transform:rotate(-10deg);opacity:1}
+.ph{width:30%;height:88%;border-radius:16px;border:2px solid rgba(255,255,255,.22);background:linear-gradient(180deg,#2a2438,#16121f);position:relative}
+.ph::before{content:"";position:absolute;top:6px;left:50%;width:30%;height:5px;margin-left:-15%;border-radius:999px;background:rgba(255,255,255,.2)}
+.nt{position:absolute;left:50%;width:84%;margin-left:-42%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(50,45,62,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 24px rgba(0,0,0,.45);direction:rtl;font-size:12.5px;font-weight:600;line-height:1.5;opacity:0;transform:translateY(-24px)}
+.nt b{flex:none;width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:var(--primary);color:var(--on-primary);font:800 12px/1 'Archivo',sans-serif;direction:ltr;unicode-bidi:isolate}
+.nt b.g{background:var(--wa)}
+.nt1{top:24%}.nt2{top:52%}
+.go .nt{opacity:1;transform:none}
+.rp{width:76%;height:66%;position:relative;display:flex;align-items:flex-end;gap:7%;padding:0 4%;border-bottom:1px solid rgba(255,255,255,.2)}
+.rp i{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--accent),var(--primary));transform-origin:bottom;transform:scaleY(.08);opacity:.5}
+.go .rp i{transform:none;opacity:1}
+.rp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--highlight);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rp path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s ease-out}
+.go .rp path{stroke-dashoffset:0;transition-delay:1.1s}
+.pr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#2c2540,#0F0C16)}
+.pr-play{width:54px;height:54px;border-radius:999px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+.pr-play::after{content:"";margin-left:5px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}
+.pr i{display:block;height:7px;border-radius:999px;background:rgba(255,255,255,.2)}
+.go .pr{filter:blur(6px)}
+.rec{position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:6px;background:rgba(0,0,0,.55);font:700 12px/1.4 'Archivo',sans-serif;opacity:0}
+.rec::before{content:"";width:8px;height:8px;border-radius:999px;background:#FF4D4D}
+.go .rec{opacity:1}
+.go .rec::before{animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+.pr-x{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.92);direction:rtl;font-size:16px;font-weight:700;opacity:0}
+.pr-x svg{width:34px;height:34px;fill:none;stroke:var(--highlight);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.go .pr-x{opacity:1}
+@media (max-width:1100px){.dz-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.dz-grid{grid-template-columns:1fr}.dz-vis{aspect-ratio:16/9}.ph{width:22%}.nt{width:72%;margin-left:-36%}}
+@media (prefers-reduced-motion:reduce){.st,.rp path,.dz,.dz-go{transition:none!important}.go .rec::before{animation:none}}
+
 @media (max-width:860px){
   .hero-grid{grid-template-columns:1fr;gap:40px}
   .navdots,.hdr .btn{display:none}
@@ -267,6 +322,7 @@ window.SU_TRACK = {
   <a href="#pain" aria-label="يومك عامل كده؟" title="يومك عامل كده؟"></a>
   <a href="#gallery" aria-label="شوف السيستم من جوه" title="شوف السيستم من جوه"></a>
   <a href="#features" aria-label="المميزات" title="المميزات"></a>
+  <a href="#demo" aria-label="هتشوفها في الديمو" title="هتشوفها في الديمو"></a>
   <a href="#calc" aria-label="الحاسبة" title="الحاسبة"></a>
   <a href="#who" aria-label="معمول لمين؟" title="معمول لمين؟"></a>
   <a href="#start" aria-label="تبدأ إزاي؟" title="تبدأ إزاي؟"></a>
@@ -392,6 +448,64 @@ window.SU_TRACK = {
   </div>
 </section>
 
+<!-- 4b. Demo teasers: four features people only get to see in the demo -->
+<section id="demo" class="demo">
+  <div class="wrap">
+    <h2 class="center">حاجات مش هتصدقها غير لما تشوفها</h2>
+    <div class="dz-grid">
+      <a class="dz" href="#book" data-feature="التصحيح والاختبارات">
+        <span class="dz-new">جديد</span>
+        <div class="dz-vis" aria-hidden="true">
+          <div class="ex">
+            <div class="ex-r"><i style="width:62%"></i><svg class="ok st" style="--d:.2s" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg></div>
+            <div class="ex-r"><i style="width:48%"></i><svg class="ok st" style="--d:.6s" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg></div>
+            <div class="ex-r"><i style="width:70%"></i><svg class="no st" style="--d:1s" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6"/></svg></div>
+            <div class="ex-r"><i style="width:55%"></i><svg class="ok st" style="--d:1.4s" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg></div>
+          </div>
+          <span class="ex-g st" style="--d:2s">18<small>/20</small></span>
+        </div>
+        <h3>التصحيح والاختبارات</h3>
+        <p>الاختبار يتصحح لوحده والدرجة توصل للطالب وولي الأمر.</p>
+        <span class="dz-go">شوفها في الديمو</span>
+      </a>
+      <a class="dz" href="#book" data-feature="متابعة ولي الأمر">
+        <span class="dz-new">جديد</span>
+        <div class="dz-vis" aria-hidden="true">
+          <div class="ph"></div>
+          <div class="nt nt1 st" style="--d:.3s"><b class="g">✓</b>أحمد حضر حصة النهارده</div>
+          <div class="nt nt2 st" style="--d:1.4s"><b>A+</b>درجة الاختبار وصلت</div>
+        </div>
+        <h3>متابعة ولي الأمر</h3>
+        <p>ولي الأمر يتابع ابنه من موبايله: حضور ودرجات ومدفوعات.</p>
+        <span class="dz-go">شوفها في الديمو</span>
+      </a>
+      <a class="dz" href="#book" data-feature="التقارير">
+        <span class="dz-new">جديد</span>
+        <div class="dz-vis" aria-hidden="true">
+          <div class="rp">
+            <i class="st" style="height:38%;--d:.1s"></i><i class="st" style="height:56%;--d:.25s"></i><i class="st" style="height:47%;--d:.4s"></i><i class="st" style="height:72%;--d:.55s"></i><i class="st" style="height:64%;--d:.7s"></i><i class="st" style="height:90%;--d:.85s"></i>
+            <svg viewBox="0 0 154 100" preserveAspectRatio="none"><path pathLength="1" d="M13.5 54 L38.9 36 L64.3 45 L89.7 20 L115.1 28 L140.5 3"/></svg>
+          </div>
+        </div>
+        <h3>التقارير</h3>
+        <p>تقرير كامل عن كل طالب وكل مجموعة بضغطة.</p>
+        <span class="dz-go">شوفها في الديمو</span>
+      </a>
+      <a class="dz" href="#book" data-feature="حماية المحتوى">
+        <span class="dz-new">جديد</span>
+        <div class="dz-vis" aria-hidden="true">
+          <div class="pr st" style="--d:1.7s"><span class="pr-play"></span><i style="width:46%"></i><i style="width:30%"></i></div>
+          <span class="rec st" style="--d:.3s">REC</span>
+          <div class="pr-x st" style="--d:1.7s"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>التسجيل ممنوع</div>
+        </div>
+        <h3>حماية المحتوى</h3>
+        <p>اللي يحاول يصوّر الشاشة أو يسجّلها، المحتوى بيختفي.</p>
+        <span class="dz-go">شوفها في الديمو</span>
+      </a>
+    </div>
+  </div>
+</section>
+
 <!-- 5. Calculator -->
 <section id="calc" class="calc">
   <div class="wrap">
@@ -480,7 +594,7 @@ window.SU_TRACK = {
       <div class="field"><label for="f-phone">رقم الموبايل (واتساب)</label><input id="f-phone" name="phone" type="tel" required inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right"></div>
       <div class="field"><label for="f-type">نوع النشاط</label><select id="f-type" name="business_type" required><option>مدرّس ومجموعات</option><option>سنتر أو مركز تدريب</option><option>أكاديمية بفروع</option><option>أخرى</option></select></div>
       <div class="field"><label for="f-size">عدد الطلاب التقريبي</label><select id="f-size" name="students" required><option>أقل من 50</option><option>50 إلى 200</option><option>200 إلى 500</option><option>أكتر من 500</option></select></div>
-      <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term">
+      <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term"><input type="hidden" name="interest" id="f-interest">
       <button class="btn btn-primary" type="submit">احجز العرض</button>
       <p class="small center">هنكلمك خلال ساعات العمل نحدد معاد يناسبك</p>
     </form>
@@ -629,6 +743,38 @@ window.SU_TRACK = {
       var igo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { igo.disconnect(); loadIG(); } }, { rootMargin: '600px 0px' });
       igo.observe(ig);
     } else loadIG();
+  }
+
+  /* Demo teasers: the features a visitor clicked go with their lead (field "interest"), so sales
+     know what to open the demo with. Each card plays its short animation in a loop while on screen. */
+  var demo = $('demo');
+  if (demo) {
+    var picked = LS.get('su_int'); if (!Array.isArray(picked)) picked = [];
+    var fi = $('f-interest');
+    var setInt = function () { if (fi) fi.value = picked.join('، '); };
+    setInt();
+    demo.addEventListener('click', function (e) {
+      var card = e.target.closest('.dz'); if (!card) return;
+      var f = card.getAttribute('data-feature');
+      if (f && picked.indexOf(f) === -1) { picked.push(f); picked = picked.slice(-4); LS.set('su_int', picked); }
+      setInt();
+    });
+    var vis = demo.querySelectorAll('.dz-vis'), playing = false, tm = null;
+    var show = function (on) { for (var k = 0; k < vis.length; k++) vis[k].classList.toggle('go', on); };
+    var loop = function () {
+      if (rm) { show(true); return; }
+      show(true);
+      tm = setTimeout(function () { show(false); tm = setTimeout(loop, 900); }, 5200);
+    };
+    var play = function (on) {
+      if (on === playing) return; playing = on; clearTimeout(tm);
+      if (on) setTimeout(loop, 60); else show(rm);
+    };
+    if (rm) show(true);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { play(es[0].isIntersecting); }, { threshold: 0 }).observe(demo);
+    } else play(true);
+    rmq.addEventListener && rmq.addEventListener('change', function () { if (rm) { clearTimeout(tm); show(true); } else if (playing) { playing = false; play(true); } });
   }
 
   /* Form.
@@ -821,6 +967,7 @@ window.SU_TRACK = {
   d.addEventListener('click', function (e) {
     var a = e.target.closest('a,button'); if (!a) return;
     if (a.classList.contains('wa')) return track('whatsapp_click', { cta_location: 'floating_button' }, 'floating_button', null, w.SU_LEAD);
+    if (a.classList.contains('dz')) { var ft = a.getAttribute('data-feature'); return track('teaser_click', { feature: ft }, ft); }
     if (a.classList.contains('btn') && a.type !== 'submit') {
       var txt = a.textContent.trim(), at = where(a);
       track('cta_click', { cta_text: txt, cta_location: at }, txt + ' @ ' + at);
@@ -926,9 +1073,10 @@ window.SU_TRACK = {
         var id = w.SU_LEAD || '';
         var lead = {
           business_type: form.elements.business_type.value, students: form.elements.students.value,
-          utm_source: form.elements.utm_source.value, utm_campaign: form.elements.utm_campaign.value, lead_id: id
+          utm_source: form.elements.utm_source.value, utm_campaign: form.elements.utm_campaign.value, lead_id: id,
+          interest: form.elements.interest ? form.elements.interest.value : ''
         };
-        trackOnce('lead', 'generate_lead', lead, lead.business_type + ' · ' + lead.students, null, id);
+        trackOnce('lead', 'generate_lead', lead, lead.business_type + ' · ' + lead.students + (lead.interest ? ' · ' + lead.interest : ''), null, id);
         try { if (c.clarity && w.clarity) { w.clarity('upgrade', 'lead'); w.clarity('identify', ID ? ID.visitor_id : id); } } catch (e) {}
         flush();
       }
