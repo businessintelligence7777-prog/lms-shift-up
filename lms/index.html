@@ -612,8 +612,16 @@ window.SU_TRACK = {
     if (form.action.indexOf('FORM_ENDPOINT_URL') !== -1) { done(); return; } // no endpoint configured yet
     // The same request goes to Supabase and to the Google Sheet at once.
     // It counts as sent if either one saved it; the error shows only if both failed.
-    var sends = [fetch(form.action, { method: 'POST', body: new FormData(form) })
-      .then(function (res) { if (!res.ok) throw new Error(res.status); })];
+    // Supabase: a failed attempt (weak signal, server hiccup) is retried twice before giving up.
+    var post = function (tries) {
+      return fetch(form.action, { method: 'POST', body: new FormData(form) })
+        .then(function (res) { if (!res.ok) throw new Error(res.status); })
+        .catch(function (err) {
+          if (tries <= 1) throw err;
+          return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return post(tries - 1); });
+        });
+    };
+    var sends = [post(3)];
     if (SHEET_URL) {
       var data = new URLSearchParams(new FormData(form));
       data.append('lead_id', 'L-' + Date.now().toString(36).toUpperCase());
