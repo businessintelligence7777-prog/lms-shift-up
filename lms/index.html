@@ -226,7 +226,9 @@ window.SU_TRACK = {
   ga4: '',        // Google Analytics 4 measurement ID, e.g. G-XXXXXXXXXX
   metaPixel: '',  // Meta (Facebook/Instagram) Pixel ID, e.g. 123456789012345
   clarity: '',    // Microsoft Clarity project ID, e.g. abcd1234ef
-  tiktok: ''      // TikTok Pixel ID, e.g. C1ABCDEF2GHIJK3LMNOP
+  tiktok: '',     // TikTok Pixel ID, e.g. C1ABCDEF2GHIJK3LMNOP
+  // Our own visitor tracking (Supabase, table lms_events). Works without any of the tools above. Empty = off.
+  own: 'https://rhvskbkyzlfdpxjrgyju.supabase.co/functions/v1/lms-track'
 };
 (function (c, w, d) {
   function load(src) { var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s); }
@@ -504,13 +506,48 @@ window.SU_TRACK = {
   var rm = rmq.matches;
   var $ = function (id) { return document.getElementById(id); };
 
+  /* Saved on this device (fails quietly when storage is blocked) */
+  var LS = {
+    get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  function uid() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  }
+
+  /* Who is visiting and which ad brought them. Shared with the tracking script as window.SU_ID.
+     visitor: same browser across visits. session: one visit (a new one after 30 idle minutes).
+     first_*: the first ad that ever brought this visitor; utm_*: the ad behind this visit. */
+  var SU = window.SU_ID = (function () {
+    var q = new URLSearchParams(location.search), now = Date.now(), ss = null;
+    var vid = LS.get('su_vid'); if (!vid) { vid = uid(); LS.set('su_vid', vid); }
+    try { ss = JSON.parse(sessionStorage.getItem('su_sess')); } catch (e) {}
+    if (!ss || !ss.id || now - (ss.at || 0) > 30 * 60 * 1000) {
+      var n = (+LS.get('su_visits') || 0) + 1; LS.set('su_visits', n);
+      ss = { id: uid(), n: n, eng: 0 };
+    }
+    ss.at = now;
+    try { sessionStorage.setItem('su_sess', JSON.stringify(ss)); } catch (e) {}
+    var u = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) { u[k] = (q.get(k) || '').slice(0, 100); });
+    var click = (q.get('fbclid') || q.get('gclid') || q.get('ttclid') || q.get('ScCid') || '').slice(0, 200);
+    if (click) LS.set('su_click', click); else click = LS.get('su_click') || '';
+    var first = LS.get('su_first');
+    if (!first && u.utm_source) { first = { source: u.utm_source, campaign: u.utm_campaign }; LS.set('su_first', first); }
+    var ref = document.referrer && document.referrer.indexOf(location.host) === -1 ? document.referrer.slice(0, 200) : '';
+    return {
+      visitor_id: vid, session_id: ss.id, visit_no: ss.n, utm: u, click_id: click, referrer: ref,
+      first_utm_source: first ? first.source : '', first_utm_campaign: first ? first.campaign : '',
+      save: function (k, v) { ss[k] = v; ss.at = Date.now(); try { sessionStorage.setItem('su_sess', JSON.stringify(ss)); } catch (e) {} },
+      get: function (k) { return ss[k]; }
+    };
+  })();
+
   /* UTM capture */
-  try {
-    var q = new URLSearchParams(location.search);
-    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
-      var el = document.querySelector('#bookForm [name="' + k + '"]'); if (el) el.value = q.get(k) || '';
-    });
-  } catch (e) {}
+  Object.keys(SU.utm).forEach(function (k) {
+    var el = document.querySelector('#bookForm [name="' + k + '"]'); if (el) el.value = SU.utm[k];
+  });
 
   /* Calculator: (groups × sessions × minutes ÷ 60) + follow-up hours */
   function calc() {
@@ -594,84 +631,223 @@ window.SU_TRACK = {
     } else loadIG();
   }
 
-  /* Form */
+  /* Form.
+     Every lead is kept on this device until the server confirms it saved it, so a weak signal or a
+     server hiccup never loses it: it is retried now, every 15s while the page is open, when the
+     connection comes back, and on the visitor's next visit. Each lead has one lead_id, and the
+     server ignores a lead_id it already has, so retries never create a duplicate. */
   var form = $('bookForm');
   /* Google Sheet: the Web app URL of google-sheet/apps-script.gs. Empty = the sheet copy is off. */
   var SHEET_URL = '';
+  function makeQueue(key, url, check) {
+    var busy = null, rounds = 0, timer = null, saved = {}, onSaved = null;
+    function list() { var q = LS.get(key); return Array.isArray(q) ? q : []; }
+    function drop(id) { LS.set(key, list().filter(function (l) { return l.lead_id !== id; })); }
+    function send(lead) {
+      var opt = { method: 'POST', body: new URLSearchParams(lead), keepalive: true }, ac = null, t;
+      if (typeof AbortController === 'function') { ac = new AbortController(); opt.signal = ac.signal; t = setTimeout(function () { ac.abort(); }, 12000); }
+      return fetch(url, opt).then(check).then(function (r) { clearTimeout(t); return r; }, function () { clearTimeout(t); return 'retry'; });
+    }
+    function after() {
+      busy = null;
+      if (list().length && rounds < 8 && !timer) { rounds++; timer = setTimeout(function () { timer = null; flush(); }, 15000); }
+    }
+    function flush() {
+      if (busy) return busy.then(flush);
+      busy = list().reduce(function (p, lead) {
+        return p.then(function () { return send(lead); }).then(function (r) {
+          if (r === 'retry') return;
+          drop(lead.lead_id);                       // 'ok' = saved; 'reject' = the server refused the data, a retry cannot help
+          if (r === 'ok') { saved[lead.lead_id] = true; if (onSaved) onSaved(lead.lead_id); }
+        });
+      }, Promise.resolve()).then(after, after);
+      return busy;
+    }
+    return {
+      add: function (lead) {
+        // Same phone still waiting = the same person pressing again: keep the first lead_id, update the details.
+        var q = list(), old = q.filter(function (l) { return l.phone === lead.phone; })[0];
+        if (old) lead.lead_id = old.lead_id;
+        q = q.filter(function (l) { return l.lead_id !== lead.lead_id; }); q.push(lead); LS.set(key, q.slice(-20));
+        return lead.lead_id;
+      },
+      flush: flush, saved: saved,
+      watch: function (fn) { onSaved = fn; },
+      pending: function () { return list().map(function (l) { return l.lead_id; }); }
+    };
+  }
+  var ready = form.action.indexOf('FORM_ENDPOINT_URL') === -1;
+  var mainQ = makeQueue('su_leads', form.action, function (res) { return res.ok ? 'ok' : res.status === 400 ? 'reject' : 'retry'; });
+  var sheetQ = SHEET_URL ? makeQueue('su_leads_sheet', SHEET_URL, function (res) {
+    return res.json().then(function (j) { return j && (j.result === 'ok' || j.result === 'duplicate') ? 'ok' : j && j.result === 'missing_fields' ? 'reject' : 'retry'; });
+  }) : null;
+  function flushAll() { return Promise.all([mainQ.flush(), sheetQ ? sheetQ.flush() : null]); }
+  if (ready) { window.addEventListener('online', flushAll); flushAll(); }   // anything left from an earlier visit
+
+  var current = null;
+  var btn = form.querySelector('button[type=submit]');
+  function done() { form.hidden = true; $('formSuccess').hidden = false; }
+  function fail() {
+    btn.disabled = false;
+    var p = form.querySelector('.form-error');
+    if (!p) { p = document.createElement('p'); p.className = 'form-error'; p.setAttribute('role', 'alert'); form.appendChild(p); }
+    p.textContent = 'حصلت مشكلة في الإرسال. جرّب تاني أو كلّمنا على واتساب.';
+  }
+  function savedAnywhere(id) { return mainQ.saved[id] || (sheetQ && sheetQ.saved[id]); }
+  [mainQ, sheetQ].forEach(function (q) { if (q) q.watch(function (id) { if (id === current && !form.hidden) { done(); } }); });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!form.checkValidity()) { form.reportValidity(); return; }
-    var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
-    var done = function () { form.hidden = true; $('formSuccess').hidden = false; };
-    var fail = function () {
-      btn.disabled = false;
-      var p = form.querySelector('.form-error');
-      if (!p) { p = document.createElement('p'); p.className = 'form-error'; p.setAttribute('role', 'alert'); form.appendChild(p); }
-      p.textContent = 'حصلت مشكلة في الإرسال. جرّب تاني أو كلّمنا على واتساب.';
-    };
-    if (form.action.indexOf('FORM_ENDPOINT_URL') !== -1) { done(); return; } // no endpoint configured yet
-    // The same request goes to Supabase and to the Google Sheet at once.
-    // It counts as sent if either one saved it; the error shows only if both failed.
-    // Supabase: a failed attempt (weak signal, server hiccup) is retried twice before giving up.
-    var post = function (tries) {
-      return fetch(form.action, { method: 'POST', body: new FormData(form) })
-        .then(function (res) { if (!res.ok) throw new Error(res.status); })
-        .catch(function (err) {
-          if (tries <= 1) throw err;
-          return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return post(tries - 1); });
-        });
-    };
-    var sends = [post(3)];
-    if (SHEET_URL) {
-      var data = new URLSearchParams(new FormData(form));
-      data.append('lead_id', 'L-' + Date.now().toString(36).toUpperCase());
-      sends.push(fetch(SHEET_URL, { method: 'POST', body: data })
-        .then(function (res) { return res.json(); })
-        .then(function (j) { if (!j || (j.result !== 'ok' && j.result !== 'duplicate')) throw new Error('sheet'); }));
-    }
-    var left = sends.length, sent = false;
-    sends.forEach(function (s) {
-      s.then(function () { if (!sent) { sent = true; done(); } }, function () {})
-        .then(function () { if (--left === 0 && !sent) fail(); });
-    });
+    if (!ready) { done(); return; } // no endpoint configured yet
+    btn.disabled = true;
+    var lead = {};
+    new FormData(form).forEach(function (v, k) { lead[k] = String(v); });
+    lead.lead_id = uid(); lead.visitor_id = SU.visitor_id; lead.session_id = SU.session_id; lead.visit_no = String(SU.visit_no);
+    lead.click_id = SU.click_id; lead.page_referrer = SU.referrer;
+    lead.first_utm_source = SU.first_utm_source; lead.first_utm_campaign = SU.first_utm_campaign;
+    lead.submitted_at = new Date().toISOString();
+    current = mainQ.add(lead);
+    if (sheetQ) { lead.lead_id = current; sheetQ.add(lead); }
+    window.SU_LEAD = current;
+    // Three quick tries (1.5s apart) before telling the visitor; the lead keeps retrying in the background after that.
+    (function attempt(n) {
+      flushAll().then(function () {
+        if (savedAnywhere(current)) return form.hidden || done();
+        if (mainQ.pending().indexOf(current) === -1 && !(sheetQ && sheetQ.pending().indexOf(current) !== -1)) return fail(); // refused
+        if (n > 1) setTimeout(function () { attempt(n - 1); }, 1500); else fail();
+      });
+    })(3);
   });
 })();
 </script>
-<!-- Tracking events: what visitors do on the page. Sends no name or phone number. -->
+<!-- Tracking events: what visitors do on the page. Sends no name or phone number.
+     Each step goes to our own table (lms_events in Supabase) and to any tool set in window.SU_TRACK. -->
 <script>
 (function () {
-  var c = window.SU_TRACK || {}, w = window, d = document;
-  if (!c.ga4 && !c.metaPixel && !c.clarity && !c.tiktok) return;
+  var c = window.SU_TRACK || {}, w = window, d = document, ID = w.SU_ID;
+  var tools = c.ga4 || c.metaPixel || c.clarity || c.tiktok;
+  var own = c.own && ID ? c.own : '';
+  if (!tools && !own) return;
+
+  /* ---- Our own collector: steps are batched and sent every 5s, and right away when the tab is hidden ---- */
+  var Q = [], t0 = Date.now(), bot = !!navigator.webdriver;
+  var ctx = own ? {
+    visitor_id: ID.visitor_id, session_id: ID.session_id, visit_no: ID.visit_no,
+    utm_source: ID.utm.utm_source, utm_medium: ID.utm.utm_medium, utm_campaign: ID.utm.utm_campaign,
+    utm_content: ID.utm.utm_content, utm_term: ID.utm.utm_term,
+    first_utm_source: ID.first_utm_source, first_utm_campaign: ID.first_utm_campaign,
+    click_id: ID.click_id, referrer: ID.referrer,
+    device: w.innerWidth < 768 ? 'mobile' : w.innerWidth < 1100 ? 'tablet' : 'desktop',
+    screen_w: w.innerWidth, lang: (navigator.language || '').slice(0, 20), bot: bot
+  } : null;
+  function rec(e, detail, value, lead) {
+    if (!own) return;
+    var ev = { e: e, t: Math.round((Date.now() - t0) / 1000) };
+    if (detail != null && detail !== '') ev.d = String(detail).slice(0, 160);
+    if (value != null && isFinite(value)) ev.v = +value;
+    if (lead) ev.l = lead;
+    Q.push(ev);
+    if (Q.length >= 40) flush();
+  }
+  function flush(leaving) {
+    if (!own || !Q.length) return;
+    var batch = Q.splice(0, 60), body = JSON.stringify({ ctx: ctx, events: batch });
+    // text/plain keeps it a simple request (no preflight), so sendBeacon works and survives the tab closing.
+    if (leaving && navigator.sendBeacon) {
+      try { if (navigator.sendBeacon(own, new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
+    }
+    fetch(own, { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } })
+      .then(function (r) { if (r.status >= 500) throw 0; })
+      .catch(function () { batch.forEach(function (ev) { if (!ev.r) { ev.r = 1; Q.push(ev); } }); }); // one more try on the next round
+  }
+  if (own) setInterval(flush, 5000);
+
+  /* ---- Outside tools (only those with an ID) ---- */
   var META = { generate_lead: 'Lead', whatsapp_click: 'Contact' };
   var TIKTOK = { generate_lead: 'SubmitForm', whatsapp_click: 'Contact' };
-  function track(name, p) {
+  function tool(name, p) {
+    if (!tools) return;
     p = p || {};
     try { if (c.ga4 && w.gtag) w.gtag('event', name, p); } catch (e) {}
-    try { if (c.metaPixel && w.fbq) { if (META[name]) w.fbq('track', META[name], p); else w.fbq('trackCustom', name, p); } } catch (e) {}
+    try {
+      if (c.metaPixel && w.fbq) {
+        var opt = p.lead_id ? { eventID: p.lead_id } : undefined;   // lets a server-side copy be matched later
+        if (META[name]) w.fbq('track', META[name], p, opt); else w.fbq('trackCustom', name, p);
+      }
+    } catch (e) {}
     try { if (c.clarity && w.clarity) w.clarity('event', name); } catch (e) {}
-    try { if (c.tiktok && w.ttq && TIKTOK[name]) w.ttq.track(TIKTOK[name], p); } catch (e) {}
+    try { if (c.tiktok && w.ttq && TIKTOK[name]) w.ttq.track(TIKTOK[name], p, p.lead_id ? { event_id: p.lead_id } : undefined); } catch (e) {}
   }
+  /* One call = our table + the tools. detail/value are what our table keeps. */
+  function track(name, p, detail, value, lead) { rec(name, detail, value, lead); tool(name, p); }
   w.suTrack = track;
   var once = {};
-  function trackOnce(key, name, p) { if (once[key]) return; once[key] = 1; track(name, p); }
+  function trackOnce(key, name, p, detail, value, lead) { if (once[key]) return; once[key] = 1; track(name, p, detail, value, lead); }
   function where(el) { var s = el.closest('section,header,footer,.mbar'); return s ? (s.id || s.className.split(' ')[0]) : 'page'; }
 
   /* Campaign tags on Clarity recordings, so they can be filtered by ad */
-  var q = new URLSearchParams(location.search);
-  if (c.clarity && w.clarity) ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { if (q.get(k)) w.clarity('set', k, q.get(k)); });
+  if (c.clarity && w.clarity && ID) {
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { if (ID.utm[k]) w.clarity('set', k, ID.utm[k]); });
+    w.clarity('set', 'visit_no', String(ID.visit_no));
+  }
+
+  rec('page_view', location.pathname, ID ? ID.visit_no : null);
+
+  /* ---- Reading time: counts only while the tab is visible and someone moved, scrolled or typed in the last 30s ---- */
+  var lastAct = Date.now(), engaged = (ID && +ID.get('eng')) || 0, sentEng = engaged, cur = null, secT = {}, secSent = {};
+  ['scroll', 'pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) {
+    w.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true, capture: true });
+  });
+  setInterval(function () {
+    if (d.visibilityState !== 'visible' || Date.now() - lastAct > 30000) return;
+    engaged++;
+    if (cur) secT[cur] = (secT[cur] || 0) + 1;
+    if (engaged - sentEng >= 20) report(false);   // a heartbeat every 20s of real reading
+  }, 1000);
+  function report(leaving) {
+    if (engaged > sentEng) { rec('engaged', '', engaged); sentEng = engaged; if (ID) ID.save('eng', engaged); }
+    Object.keys(secT).forEach(function (k) {
+      var delta = secT[k] - (secSent[k] || 0);
+      if (delta > 0) { rec('section_time', k, delta); secSent[k] = secT[k]; }
+    });
+    if (leaving) leaveForm();
+    flush(leaving);
+  }
+  d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden') report(true); });
+  w.addEventListener('pagehide', function () { report(true); });
 
   /* Buttons and WhatsApp */
   d.addEventListener('click', function (e) {
     var a = e.target.closest('a,button'); if (!a) return;
-    if (a.classList.contains('wa')) return track('whatsapp_click', { cta_location: 'floating_button' });
-    if (a.classList.contains('btn') && a.type !== 'submit') track('cta_click', { cta_text: a.textContent.trim(), cta_location: where(a) });
-    else if (a.closest('footer nav')) track('footer_link_click', { link_text: a.textContent.trim() });
+    if (a.classList.contains('wa')) return track('whatsapp_click', { cta_location: 'floating_button' }, 'floating_button', null, w.SU_LEAD);
+    if (a.classList.contains('btn') && a.type !== 'submit') {
+      var txt = a.textContent.trim(), at = where(a);
+      track('cta_click', { cta_text: txt, cta_location: at }, txt + ' @ ' + at);
+    } else if (a.closest('footer nav')) track('footer_link_click', { link_text: a.textContent.trim() }, a.textContent.trim());
   }, true);
 
-  /* Sections seen (once each) */
+  /* Rage clicks: 3 quick clicks on the same spot usually mean something looks clickable and is not */
+  var clicks = [], rageAt = 0;
+  d.addEventListener('click', function (e) {
+    var now = Date.now();
+    clicks = clicks.filter(function (k) { return now - k.t < 800 && Math.abs(k.x - e.clientX) < 30 && Math.abs(k.y - e.clientY) < 30; });
+    clicks.push({ t: now, x: e.clientX, y: e.clientY });
+    if (clicks.length >= 3 && now - rageAt > 3000) {
+      rageAt = now; clicks = [];
+      var el = e.target, s = el.closest('section[id]');
+      rec('rage_click', (s ? s.id + ': ' : '') + (el.tagName.toLowerCase() + ' ' + (el.textContent || el.getAttribute('alt') || '').trim()).slice(0, 120));
+    }
+  }, true);
+
+  /* Sections: seen (once each), and which one is on screen for the reading time */
   if ('IntersectionObserver' in w) {
     var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { if (en.isIntersecting) trackOnce('sec_' + en.target.id, 'section_view', { section: en.target.id }); });
+      es.forEach(function (en) {
+        var id = en.target.id;
+        if (en.isIntersecting) { cur = id; trackOnce('sec_' + id, 'section_view', { section: id }, id); }
+        else if (cur === id) cur = null;
+      });
     }, { rootMargin: '-45% 0px -50% 0px' });
     d.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
   }
@@ -680,14 +856,14 @@ window.SU_TRACK = {
   var marks = [25, 50, 75, 100];
   w.addEventListener('scroll', function () {
     var pct = (w.scrollY + w.innerHeight) / d.documentElement.scrollHeight * 100;
-    marks.forEach(function (m) { if (pct >= (m === 100 ? 98 : m)) trackOnce('scroll_' + m, 'scroll_depth', { percent: m }); });
+    marks.forEach(function (m) { if (pct >= (m === 100 ? 98 : m)) trackOnce('scroll_' + m, 'scroll_depth', { percent: m }, '', m); });
   }, { passive: true });
 
   /* Gallery: which screens people look at (once each) */
   var items = d.querySelectorAll('#track .gi');
   var mo = new MutationObserver(function () {
     var on = d.querySelector('#track .gi.on figcaption');
-    if (on) trackOnce('gal_' + on.textContent, 'gallery_view', { item: on.textContent.trim() });
+    if (on) trackOnce('gal_' + on.textContent, 'gallery_view', { item: on.textContent.trim() }, on.textContent.trim());
   });
   items.forEach(function (it) { mo.observe(it, { attributes: true, attributeFilter: ['class'] }); });
 
@@ -699,11 +875,10 @@ window.SU_TRACK = {
       trackOnce('calc_start', 'calculator_start');
       clearTimeout(calcT);
       calcT = setTimeout(function () {
+        var v = function (i) { return +d.getElementById(i).value; }, hours = +d.getElementById('hours').textContent;
         track('calculator_result', {
-          groups: +d.getElementById('iG').value, absence_minutes: +d.getElementById('iM').value,
-          followup_hours: +d.getElementById('iF').value, sessions: +d.getElementById('iS').value,
-          hours: +d.getElementById('hours').textContent
-        });
+          groups: v('iG'), absence_minutes: v('iM'), followup_hours: v('iF'), sessions: v('iS'), hours: hours
+        }, 'groups ' + v('iG') + ' · absence ' + v('iM') + 'm · follow-up ' + v('iF') + 'h · sessions ' + v('iS'), hours);
       }, 1500);
     });
   });
@@ -711,27 +886,56 @@ window.SU_TRACK = {
   /* FAQ */
   d.addEventListener('toggle', function (e) {
     var t = e.target;
-    if (t.tagName === 'DETAILS' && t.open) track('faq_open', { question: t.querySelector('summary').textContent.trim() });
+    if (t.tagName === 'DETAILS' && t.open) {
+      var qn = t.querySelector('summary').textContent.trim();
+      track('faq_open', { question: qn }, qn);
+    }
   }, true);
 
-  /* Form */
-  var form = d.getElementById('bookForm'), ok = d.getElementById('formSuccess');
+  /* Testimonial video: a click into the Instagram player moves focus into its frame */
+  w.addEventListener('blur', function () {
+    setTimeout(function () {
+      var f = d.activeElement;
+      if (f && f.tagName === 'IFRAME' && /instagram/.test(f.src || '')) trackOnce('video', 'video_view', { item: 'testimonial' }, 'testimonial');
+    }, 0);
+  });
+
+  /* Form: started, which fields were filled, where people gave up, sent */
+  var form = d.getElementById('bookForm'), ok = d.getElementById('formSuccess'), lastField = '', abandoned = '';
+  var LABEL = { name: 'name', phone: 'phone', business_type: 'business_type', students: 'students' };
+  function leaveForm() {
+    if (once.form_start && !once.lead && lastField && abandoned !== lastField) { abandoned = lastField; rec('form_abandon', lastField); }
+  }
   if (form) {
-    form.addEventListener('focusin', function () { trackOnce('form_start', 'form_start'); });
-    form.addEventListener('submit', function () { if (!form.checkValidity()) track('form_invalid'); }, true);
+    form.addEventListener('focusin', function (e) {
+      trackOnce('form_start', 'form_start');
+      if (e.target.name && LABEL[e.target.name]) lastField = e.target.name;
+    });
+    form.addEventListener('change', function (e) {
+      var n = e.target.name; if (LABEL[n] && e.target.value) trackOnce('field_' + n, 'form_field', null, n);
+    });
+    form.addEventListener('submit', function () {
+      if (!form.checkValidity()) {
+        var bad = Array.prototype.filter.call(form.elements, function (el) { return el.name && el.willValidate && !el.validity.valid; })
+          .map(function (el) { return el.name; }).join('+');
+        track('form_invalid', { fields: bad }, bad);
+      }
+    }, true);
     new MutationObserver(function () {
       if (!ok.hidden) {
+        var id = w.SU_LEAD || '';
         var lead = {
           business_type: form.elements.business_type.value, students: form.elements.students.value,
-          utm_source: form.elements.utm_source.value, utm_campaign: form.elements.utm_campaign.value
+          utm_source: form.elements.utm_source.value, utm_campaign: form.elements.utm_campaign.value, lead_id: id
         };
-        trackOnce('lead', 'generate_lead', lead);
-        try { if (c.clarity && w.clarity) w.clarity('upgrade', 'lead'); } catch (e) {}
+        trackOnce('lead', 'generate_lead', lead, lead.business_type + ' · ' + lead.students, null, id);
+        try { if (c.clarity && w.clarity) { w.clarity('upgrade', 'lead'); w.clarity('identify', ID ? ID.visitor_id : id); } } catch (e) {}
+        flush();
       }
     }).observe(ok, { attributes: true, attributeFilter: ['hidden'] });
     new MutationObserver(function () {
       var er = form.querySelector('.form-error');
-      if (er && er.textContent) track('form_error');
+      if (er && er.textContent && !once['err_' + er.textContent.length]) { once['err_' + er.textContent.length] = 1; track('form_error', {}, 'send_failed'); }
     }).observe(form, { childList: true, subtree: true, characterData: true });
   }
 })();
