@@ -49,7 +49,8 @@ function cairoTime(iso: string) {
     hour: "2-digit", minute: "2-digit", hour12: false,
   }).formatToParts(new Date(iso));
   const g = (t: string) => p.find((x) => x.type === t)?.value ?? "";
-  return `${g("year")}-${g("month")}-${g("day")} ${g("hour") === "24" ? "00" : g("hour")}:${g("minute")}`;
+  // The middle dot keeps the sheet from turning it into a date serial number.
+  return `${g("year")}-${g("month")}-${g("day")} · ${g("hour") === "24" ? "00" : g("hour")}:${g("minute")}`;
 }
 
 function hostOf(u: string | null) {
