@@ -170,6 +170,9 @@ input[type=range]{width:100%;accent-color:var(--primary);height:28px}
 .trust .wrap{max-width:900px;display:flex;flex-direction:column;gap:40px;align-items:center;text-align:center;position:relative}
 .trust h2{font-size:clamp(30px,4vw,48px);line-height:1.4}
 .testimonial-slot{width:100%;max-width:640px;min-height:160px;border:1.5px dashed rgba(255,255,255,.3);background:var(--bg);border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:15px}
+.testimonial{width:100%;max-width:400px;display:flex;justify-content:center}
+.testimonial .instagram-media{margin:0 auto!important;min-width:0!important;width:100%!important;max-width:400px!important;background:var(--bg-alt)!important;border:1px solid var(--line)!important;border-radius:var(--r-card)!important;box-shadow:none!important}
+.testimonial .ig-fallback{display:flex;align-items:center;justify-content:center;min-height:160px;padding:24px;font-size:16px;font-weight:600}
 
 /* faq */
 .faq .wrap{max-width:820px}
@@ -446,7 +449,9 @@ window.SU_TRACK = {
   <svg class="wave" aria-hidden="true" viewBox="0 0 1440 200" preserveAspectRatio="none" style="top:50%;height:180px;transform:translateY(-50%);opacity:.35"><path d="M0 100 C 240 20, 480 180, 720 100 S 1200 20, 1440 100"/></svg>
   <div class="wrap">
     <h2>من Shift Up. <span class="hl">أكتر من 300 عميل.</span></h2>
-    <div class="testimonial-slot" data-slot="testimonial">شهادة عميل</div>
+    <div class="testimonial" data-slot="testimonial">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DZISLe9k6Gi/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"><a class="ig-fallback" href="https://www.instagram.com/reel/DZISLe9k6Gi/" target="_blank" rel="noopener">شوف الفيديو على إنستجرام</a></blockquote>
+    </div>
   </div>
 </section>
 
@@ -575,6 +580,19 @@ window.SU_TRACK = {
     dev.style.transform = 'perspective(1400px) rotateY(' + (x * 6).toFixed(2) + 'deg) rotateX(' + (-y * 5).toFixed(2) + 'deg)';
   });
   media.addEventListener('mouseleave', function () { dev.style.transform = 'none'; });
+
+  /* Testimonial: load Instagram's embed script only when the section gets close */
+  var ig = document.querySelector('.testimonial');
+  function loadIG() {
+    if (window.__igLoaded) return; window.__igLoaded = true;
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.instagram.com/embed.js'; document.body.appendChild(s);
+  }
+  if (ig) {
+    if ('IntersectionObserver' in window) {
+      var igo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { igo.disconnect(); loadIG(); } }, { rootMargin: '600px 0px' });
+      igo.observe(ig);
+    } else loadIG();
+  }
 
   /* Form */
   var form = $('bookForm');
