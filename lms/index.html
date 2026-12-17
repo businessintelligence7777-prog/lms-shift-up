@@ -638,7 +638,7 @@ window.SU_TRACK = {
      server ignores a lead_id it already has, so retries never create a duplicate. */
   var form = $('bookForm');
   /* Google Sheet: the Web app URL of google-sheet/apps-script.gs. Empty = the sheet copy is off. */
-  var SHEET_URL = '';
+  var SHEET_URL = 'https://script.google.com/macros/s/AKfycbxp_bmEmaHfrhPSs7_u-3oNDy6WWh1HMY7x053kEmpazZlqf8SmXv3nM-7mGsS7Bb2P/exec';
   function makeQueue(key, url, check) {
     var busy = null, rounds = 0, timer = null, saved = {}, onSaved = null;
     function list() { var q = LS.get(key); return Array.isArray(q) ? q : []; }
