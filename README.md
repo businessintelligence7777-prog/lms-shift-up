@@ -1,14 +1,16 @@
 # Shift Up LMS — صفحة الهبوط
 
-الصفحة: `shiftup-solutions.com/lms`
+الصفحة: https://lms.shiftup-solutions.com/
 
 ## الرفع على هوستنجر (للمطور)
 
-1. خد فولدر **`lms/`** بس من فرع `main`، بكل اللي جواه (`index.html` و `assets/`).
-2. ارفعه على هوستنجر في **`public_html/lms/`**، بحيث يبقى المسار `public_html/lms/index.html`.
-3. افتح `https://shiftup-solutions.com/lms/` واتأكد إن الصور ظاهرة.
+1. خد **محتوى** فولدر **`lms/`** من فرع `main` (`index.html` وفولدر `assets/`).
+2. ارفعه في فولدر الـ subdomain بتاع **lms.shiftup-solutions.com** على هوستنجر، بحيث `index.html` يبقى في أوله على طول.
+3. افتح https://lms.shiftup-solutions.com/ واتأكد إن الصور ظاهرة.
 
-ماتغيّرش أي حاجة في `index.html`. الصفحة شغالة لوحدها ومش محتاجة أي سيرفر أو قاعدة بيانات على هوستنجر.
+لو بتحدّث نسخة موجودة: الصور مابتتغيرش كتير، فغالباً كفاية تبدّل `index.html`. بس دايماً خد آخر نسخة من `main`، مش من ملف قديم.
+
+ماتغيّرش أي حاجة في `index.html`، حتى الدومين، لأنه متظبط فيه بالفعل على lms.shiftup-solutions.com. الصفحة شغالة لوحدها ومش محتاجة أي سيرفر أو قاعدة بيانات على هوستنجر.
 
 **مهم:** ماترفعش فولدرات `supabase/` ولا `google-sheet/` على الموقع. دول كود السيرفر، وهو شغال على Supabase بالفعل.
 
