@@ -29,5 +29,5 @@
 
 ## فولدرات الريبو
 - `lms/`: الصفحة اللي بتترفع.
-- `supabase/`: كود الـ Edge Functions والجداول والتقارير (`lms_tracking.sql`). مترفع على Supabase بالفعل.
+- `supabase/`: كود الـ Edge Functions والجداول والتقارير (`lms_tracking.sql`، وبعده `lms_interest.sql` لعمود "مهتم بـ"). مترفع على Supabase بالفعل.
 - `google-sheet/`: كود جوجل شيت (Apps Script) اللي بيستقبل الطلبات من الصفحة. بيتحط جوه الشيت، مش على الموقع.

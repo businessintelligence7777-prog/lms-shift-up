@@ -11,6 +11,7 @@ const EVENTS = new Set([
   "cta_click", "whatsapp_click", "footer_link_click", "rage_click",
   "gallery_view", "calculator_start", "calculator_result", "faq_open", "video_view",
   "form_start", "form_field", "form_invalid", "form_error", "form_abandon", "generate_lead",
+  "teaser_click",
 ]);
 const MAX_EVENTS = 60;
 
