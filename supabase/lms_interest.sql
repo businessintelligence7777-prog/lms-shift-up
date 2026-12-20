@@ -2,6 +2,7 @@
 -- اتنفّذ بعد lms_leads.sql و lms_tracking.sql.
 --   lms_leads.interest: الميزات اللي داس عليها قبل ما يبعت الطلب (من الفورم نفسه).
 --   lms_events: كل دوسة بتتسجل كـ teaser_click والتفصيلة اسم الميزة.
+-- ترتيب الأقسام في lms_report_sections بعد ما الفورم اتنقل بعد "شوف السيستم من جوه" وبقى في الآخر قسم end بيرجّع للفورم.
 -- الأعمدة الجديدة في lms_report_leads في الآخر، عشان create or replace ما يقبلش تغيير ترتيب الأعمدة.
 alter table public.lms_leads add column if not exists interest text;
 
@@ -17,7 +18,7 @@ with seen as (
   group by detail
 ), total as (select count(distinct visitor_id) as n from public.lms_events where not is_bot)
 select s.section as "القسم",
-  array_position(array['hero','pain','gallery','features','demo','calc','who','start','specs','trust','faq','book'], s.section) as "الترتيب",
+  array_position(array['hero','pain','gallery','book','features','demo','calc','who','start','specs','trust','faq','end'], s.section) as "الترتيب",
   s.visitors as "شافوه",
   round(100.0 * s.visitors / nullif((select n from total), 0), 1) as "% من الزوار",
   round(d.secs) as "متوسط الثواني عليه"
