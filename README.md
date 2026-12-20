@@ -25,9 +25,9 @@
 | الفورم | Supabase Edge Function `lms-lead` → جدول `lms_leads` | الطلب بيتحفظ على جهاز الزائر لحد ما يوصل، ومابيتكررش |
 | تتبع سلوك الزوار | Supabase Edge Function `lms-track` → جدول `lms_events` | من غير اسم ولا موبايل |
 | أدوات تتبع خارجية | `window.SU_TRACK` في `<head>` | فاضية دلوقتي. حط الـ ID بين العلامتين علشان الأداة تشتغل |
-| جوجل شيت | `SHEET_URL` في سكريبت الفورم | الصفحة بتبعت كل طلب للشيت ولقاعدة البيانات مع بعض. فاضي = مقفول. الكود في `google-sheet/apps-script.gs` |
+| جوجل شيت | `SHEET_URL` في سكريبت الفورم | الصفحة بتبعت كل طلب للشيت ولقاعدة البيانات مع بعض. فاضي = مقفول. الكود في `supabase/functions/lms-sheet` |
 
 ## فولدرات الريبو
 - `lms/`: الصفحة اللي بتترفع.
 - `supabase/`: كود الـ Edge Functions والجداول والتقارير (`lms_tracking.sql`، وبعده `lms_interest.sql` لعمود "مهتم بـ"). مترفع على Supabase بالفعل.
-- `google-sheet/`: كود جوجل شيت (Apps Script) اللي بيستقبل الطلبات من الصفحة. بيتحط جوه الشيت، مش على الموقع.
+- `google-sheet/`: كود Apps Script القديم للشيت. مبقاش مستخدم من 2026-12-20 (وقف لما الشيت اتنقل لـ Shared Drive)، والشيت بقى بيتكتب من `supabase/functions/lms-sheet`.

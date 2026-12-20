@@ -79,6 +79,22 @@ async function sheetTabId(): Promise<number> {
   return tabId;
 }
 
+// لو الكتابة اترفضت بسبب الحماية: بيكتب في اللوج (مش في الرد) مين مسموح له يعدّل في كل حماية على الشيت،
+// عشان يبان الحساب ناقص فين.
+async function logProtection() {
+  const sa = JSON.parse(Deno.env.get("GOOGLE_SA_JSON") ?? "{}").client_email;
+  const j = await google("?fields=sheets(properties(sheetId,title),protectedRanges(protectedRangeId,range,warningOnly,editors))");
+  for (const sh of j.sheets ?? []) {
+    for (const r of sh.protectedRanges ?? []) {
+      const users: string[] = r.editors?.users ?? [];
+      console.error("protection", JSON.stringify({
+        tab: sh.properties.title, id: r.protectedRangeId, range: r.range, warningOnly: !!r.warningOnly,
+        editors: users.length, hasServiceAccount: users.includes(sa), domain: !!r.editors?.domainUsersCanEdit,
+      }));
+    }
+  }
+}
+
 // ---- نفس قواعد سكربت الشيت القديم.
 // موبايل مصري: 010 1234 5678 ومعاه رقم الواتساب. غير كده: الأرقام في مجموعات من 3،
 // ولينك واتساب بس لو اتكتب بكود الدولة (+ أو 00).
@@ -164,6 +180,7 @@ Deno.serve(async (req) => {
     return out("ok");
   } catch (e) {
     console.error("lms-sheet failed", (e as Error).message);
+    if (/protected/.test((e as Error).message)) await logProtection().catch(() => {});
     return out("error", 500);
   }
 });
