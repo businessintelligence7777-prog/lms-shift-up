@@ -281,6 +281,7 @@ footer nav a{color:var(--text-2);text-decoration:none}footer nav a:hover{color:v
 <!-- Tracking tools: put each tool's ID between the quotes. An empty ID keeps that tool off. -->
 <script>
 window.SU_TRACK = {
+  gtm: 'GTM-TMDTMLZH', // Google Tag Manager container ID, e.g. GTM-XXXXXXX
   ga4: '',        // Google Analytics 4 measurement ID, e.g. G-XXXXXXXXXX
   metaPixel: '',  // Meta (Facebook/Instagram) Pixel ID, e.g. 123456789012345
   clarity: '',    // Microsoft Clarity project ID, e.g. abcd1234ef
@@ -290,6 +291,11 @@ window.SU_TRACK = {
 };
 (function (c, w, d) {
   function load(src) { var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s); }
+  if (c.gtm) {
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    load('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(c.gtm));
+  }
   if (c.ga4) {
     w.dataLayer = w.dataLayer || [];
     w.gtag = function () { w.dataLayer.push(arguments); };
@@ -895,7 +901,7 @@ window.SU_TRACK = {
 <script>
 (function () {
   var c = window.SU_TRACK || {}, w = window, d = document, ID = w.SU_ID;
-  var tools = c.ga4 || c.metaPixel || c.clarity || c.tiktok;
+  var tools = c.gtm || c.ga4 || c.metaPixel || c.clarity || c.tiktok;
   var own = c.own && ID ? c.own : '';
   if (!tools && !own) return;
 
@@ -938,6 +944,7 @@ window.SU_TRACK = {
   function tool(name, p) {
     if (!tools) return;
     p = p || {};
+    try { if (c.gtm) { var ev = { event: name }; for (var k in p) ev[k] = p[k]; w.dataLayer.push(ev); } } catch (e) {} // GTM triggers: Custom Event = name
     try { if (c.ga4 && w.gtag) w.gtag('event', name, p); } catch (e) {}
     try {
       if (c.metaPixel && w.fbq) {
