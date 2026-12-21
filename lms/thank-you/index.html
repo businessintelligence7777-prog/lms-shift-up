@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وصلنا طلبك | Shift Up LMS</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1B1726">
+<!-- Thank-you page: the form sends people here after their request is saved, so ad pixels can count a lead
+     by this page's URL (/thank-you/) or by the dataLayer event "thank_you_view".
+     Only a visitor who just sent the form stays here. Anyone else (a direct visit, a refresh, a link shared)
+     goes back to the landing page before any tracking tool loads, so a lead is never counted twice. -->
+<script>
+(function () {
+  var id = null;
+  try { id = sessionStorage.getItem('su_ty'); sessionStorage.removeItem('su_ty'); } catch (e) {}
+  if (!id) { location.replace('../'); return; }
+  window.SU_LEAD = id;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1B1726;--bg-alt:#322D3E;--primary:#F76E2D;--on-primary:#1B1726;--accent:#FDA423;
+  --text:#FFFFFF;--text-2:#DEDEDE;--wa:#25D366;
+  --r-card:12px;--r-btn:24px;--font:'Archivo','IBM Plex Sans Arabic',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto}
+.hdr{background:rgba(27,23,38,.88);border-bottom:1px solid rgba(255,255,255,.08)}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:700;letter-spacing:.5px}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:clamp(48px,8vw,96px) 20px;background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(247,110,45,.14),transparent 70%)}
+.success{max-width:560px;width:100%;background:var(--bg-alt);border:1px solid var(--primary);border-radius:var(--r-card);padding:48px 28px;text-align:center;font-size:22px;font-weight:700;line-height:1.6}
+.success p{margin:0 0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:var(--r-btn);font:600 16px/1 var(--font);text-decoration:none;cursor:pointer;border:2px solid transparent;transition:background-color .25s,color .25s}
+.btn-primary{background:var(--primary);color:var(--on-primary)}.btn-primary:hover{background:var(--accent);color:var(--on-primary)}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+<!-- Tracking tools: a copy of the block in ../index.html. Keep the IDs the same in both pages. -->
+<script>
+window.SU_TRACK = {
+  gtm: 'GTM-TMDTMLZH', // Google Tag Manager container ID, e.g. GTM-XXXXXXX
+  ga4: '',        // Google Analytics 4 measurement ID, e.g. G-XXXXXXXXXX
+  metaPixel: '',  // Meta (Facebook/Instagram) Pixel ID, e.g. 123456789012345
+  clarity: '',    // Microsoft Clarity project ID, e.g. abcd1234ef
+  tiktok: '',     // TikTok Pixel ID, e.g. C1ABCDEF2GHIJK3LMNOP
+  // Our own visitor tracking (Supabase, table lms_events). Works without any of the tools above. Empty = off.
+  own: 'https://rhvskbkyzlfdpxjrgyju.supabase.co/functions/v1/lms-track'
+};
+(function (c, w, d) {
+  function load(src) { var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s); }
+  if (c.gtm) {
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    load('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(c.gtm));
+  }
+  if (c.ga4) {
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = function () { w.dataLayer.push(arguments); };
+    w.gtag('js', new Date());
+    w.gtag('config', c.ga4);
+    load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(c.ga4));
+  }
+  if (c.metaPixel) {
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(w,d,'script','https://connect.facebook.net/en_US/fbevents.js');
+    w.fbq('init', c.metaPixel);
+    w.fbq('track', 'PageView');
+  }
+  if (c.clarity) {
+    (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(w,d,'clarity','script',c.clarity);
+  }
+  if (c.tiktok) {
+    !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=d.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=d.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};ttq.load(c.tiktok);ttq.page()}(w,d,'ttq');
+  }
+})(window.SU_TRACK, window, document);
+</script>
+<script>
+if (window.SU_LEAD) { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'thank_you_view', lead_id: window.SU_LEAD }); }
+</script>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Shift Up LMS — البداية"><img src="../assets/img/shiftup-logo.webp" width="72" height="37" alt="شعار Shift Up"><span>LMS</span></a>
+  </div>
+</header>
+
+<main>
+  <div class="success" role="status">
+    <p>وصلنا طلبك. هنكلمك النهارده.</p>
+    <a class="btn btn-primary" href="https://wa.me/201000115851" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+  </div>
+</main>
+
+<script>
+/* WhatsApp click: same event name as the landing page, so the same GTM / pixel setup counts it. */
+document.querySelector('.success a').addEventListener('click', function () {
+  var c = window.SU_TRACK || {}, p = { cta_location: 'thank_you', lead_id: window.SU_LEAD || '' };
+  try { if (c.gtm) window.dataLayer.push({ event: 'whatsapp_click', cta_location: p.cta_location, lead_id: p.lead_id }); } catch (e) {}
+  try { if (c.ga4 && window.gtag) window.gtag('event', 'whatsapp_click', p); } catch (e) {}
+  try { if (c.metaPixel && window.fbq) window.fbq('track', 'Contact', p); } catch (e) {}
+  try { if (c.tiktok && window.ttq) window.ttq.track('Contact', p); } catch (e) {}
+});
+</script>
+</body>
+</html>
