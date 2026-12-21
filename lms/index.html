@@ -861,7 +861,16 @@ window.SU_TRACK = {
 
   var current = null;
   var btn = form.querySelector('button[type=submit]');
-  function done() { form.hidden = true; $('formSuccess').hidden = false; }
+  /* After a real request is saved the visitor goes to thank-you/, where ad pixels count the lead by URL.
+     The short wait lets generate_lead reach the tracking tools first. The message above stays as a fallback. */
+  var leaving = false;
+  function done() {
+    form.hidden = true; $('formSuccess').hidden = false;
+    if (!current || leaving) return;
+    try { sessionStorage.setItem('su_ty', current); } catch (e) { return; }   // the thank-you page needs this to stay open
+    leaving = true;
+    setTimeout(function () { location.href = 'thank-you/'; }, 600);
+  }
   function fail() {
     btn.disabled = false;
     var p = form.querySelector('.form-error');

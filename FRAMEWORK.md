@@ -129,7 +129,13 @@
 | `generate_lead` | بعت الطلب (ومعاه `lead_id`) |
 
 **أدوات خارجية (اختياري):** في أول الصفحة `window.SU_TRACK`، تحط الـ ID بتاع كل أداة فيه:
-GA4 و Meta Pixel و Clarity و TikTok. الأداة اللي من غير ID مش بتتحمل خالص.
+GTM و GA4 و Meta Pixel و Clarity و TikTok. الأداة اللي من غير ID مش بتتحمل خالص.
+مع GTM، كل حدث من اللي فوق بيروح الـ dataLayer كـ Custom Event بنفس الاسم.
+
+**صفحة الشكر `thank-you/`:** بعد ما الطلب يتحفظ، الصفحة بتستنى ثانية تقريباً (عشان `generate_lead` يوصل للأدوات)، وتروح لـ `thank-you/`.
+- فيها نسخة من `window.SU_TRACK`، وبتبعت `thank_you_view` ومعاه `lead_id`. البكسل يقدر يعدّ الطلب بالرابط أو بالحدث ده.
+- اللي يفتحها من غير ما يبعت الفورم (أو يعمل Refresh) بترجعه للرئيسية قبل ما أي أداة تتحمل، فالطلب ما يتعدّش مرتين.
+- ⚠️ أي ID يتغيّر في `SU_TRACK` يتغيّر في الصفحتين.
 في Meta، الطلب بيتبعت بـ `eventID = lead_id` عشان لو استخدمت Conversions API بعدين، الطلب ما يتحسبش مرتين.
 
 📁 المرجع: `supabase/functions/lms-track/index.ts` و `lms/index.html` (`window.SU_TRACK` وسكريبت التتبع)
